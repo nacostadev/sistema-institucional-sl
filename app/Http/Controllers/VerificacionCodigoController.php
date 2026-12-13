@@ -64,10 +64,10 @@ class VerificacionCodigoController extends Controller
             return redirect()->route('login');
         }
 
-        $clave = 'reenvio-codigo|'.$user->id_usuario;
+        $clave = 'reenvio-codigo|' . $user->id_usuario;
         if (RateLimiter::tooManyAttempts($clave, 1)) {
             throw ValidationException::withMessages([
-                'codigo' => 'Espere '.RateLimiter::availableIn($clave).' segundos para solicitar otro código.',
+                'codigo' => 'Espere ' . RateLimiter::availableIn($clave) . ' segundos para solicitar otro código.',
             ]);
         }
 
@@ -88,6 +88,6 @@ class VerificacionCodigoController extends Controller
     {
         [$local, $dominio] = array_pad(explode('@', $correo, 2), 2, '');
 
-        return mb_substr($local, 0, 2).str_repeat('*', max(mb_strlen($local) - 2, 3)).'@'.$dominio;
+        return mb_substr($local, 0, 2) . str_repeat('*', max(mb_strlen($local) - 2, 3)) . '@' . $dominio;
     }
 }

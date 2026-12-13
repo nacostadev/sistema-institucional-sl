@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Model;
 
 class Evaluacion extends Model
@@ -18,11 +20,11 @@ class Evaluacion extends Model
             'fecha_evaluacion' => 'date',
         ];
     }
-    public function seccion()
+    public function seccion(): BelongsTo
     {
         return $this->belongsTo(Seccion::class, 'seccion_id', 'id_seccion');
     }
-    public function notas()
+    public function notas(): HasMany
     {
         return $this->hasMany(Nota::class, 'evaluacion_id', 'id_evaluacion');
     }

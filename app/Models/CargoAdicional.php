@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Model;
 
 class CargoAdicional extends Model
@@ -37,27 +39,27 @@ class CargoAdicional extends Model
         ];
     }
 
-    public function estudiante()
+    public function estudiante(): BelongsTo
     {
         return $this->belongsTo(Estudiante::class, 'estudiante_id', 'id_persona');
     }
 
-    public function periodo()
+    public function periodo(): BelongsTo
     {
         return $this->belongsTo(Periodo::class, 'periodo_id', 'id_periodo');
     }
 
-    public function costo()
+    public function costo(): BelongsTo
     {
         return $this->belongsTo(Costo::class, 'costo_id', 'id_costo');
     }
 
-    public function pagos()
+    public function pagos(): HasMany
     {
         return $this->hasMany(Pago::class, 'cargo_id', 'id_cargo');
     }
 
-    public function registradoPor()
+    public function registradoPor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'registrado_por', 'id_usuario');
     }

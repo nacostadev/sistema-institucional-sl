@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Model;
 
 class Programa extends Model
@@ -12,7 +13,7 @@ class Programa extends Model
 
     protected $fillable = ['nombre', 'estado'];
 
-    public function cursos()
+    public function cursos(): HasMany
     {
         return $this->hasMany(Curso::class, 'programa_id', 'id_programa');
     }

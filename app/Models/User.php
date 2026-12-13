@@ -21,7 +21,8 @@ use Illuminate\Notifications\Notifiable;
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
+    use HasFactory;
+    use Notifiable;
 
     private const ATRIBUTOS_PERSONA = ['dni', 'correo', 'nombres', 'apellidos', 'telefono', 'tipo_persona'];
 
@@ -115,6 +116,14 @@ class User extends Authenticatable
     public function getRolAttribute(): ?Rol
     {
         return $this->roles->first();
+    }
+
+    /** Etiqueta para selectores y tablas: usuario y nombre completo de la persona. */
+    public function getEtiquetaUsuarioAttribute(): string
+    {
+        $nombre = trim(($this->nombres ?? '') . ' ' . ($this->apellidos ?? ''));
+
+        return $nombre !== '' ? $this->nombre_usuario . ' · ' . $nombre : (string) $this->nombre_usuario;
     }
 
     /** Búsqueda por correo usando el HMAC almacenado en persona (nunca el texto plano). */

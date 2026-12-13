@@ -46,7 +46,8 @@ class AppServiceProvider extends ServiceProvider
     {
         Paginator::useBootstrapFive();
 
-        foreach ([
+        foreach (
+            [
             Asistencia::class,
             Aula::class,
             Cargo::class,
@@ -70,7 +71,8 @@ class AppServiceProvider extends ServiceProvider
             SesionClase::class,
             User::class,
             UsuarioRol::class,
-        ] as $model) {
+            ] as $model
+        ) {
             $model::observe(AuditObserver::class);
         }
     }

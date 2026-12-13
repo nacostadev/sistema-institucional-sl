@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Model;
 
 class UsuarioRol extends Model
@@ -17,12 +18,12 @@ class UsuarioRol extends Model
         return ['asignado_en' => 'datetime'];
     }
 
-    public function usuario()
+    public function usuario(): BelongsTo
     {
         return $this->belongsTo(User::class, 'usuario_id', 'id_usuario');
     }
 
-    public function rol()
+    public function rol(): BelongsTo
     {
         return $this->belongsTo(Rol::class, 'rol_id', 'id_rol');
     }

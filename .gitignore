@@ -32,3 +32,6 @@ Thumbs.db
 /revision_codigo_actual.zip
 /database/backups/
 /storage/app/respaldos/
+/respaldo_archivos_bak/
+/storage/framework/phpstan/
+/.claude/

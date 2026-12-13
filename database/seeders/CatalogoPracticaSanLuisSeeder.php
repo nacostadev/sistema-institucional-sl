@@ -82,7 +82,7 @@ class CatalogoPracticaSanLuisSeeder extends Seeder
                     'usuario_id' => $user->id_usuario, 'rol_id' => $roles['DOCENTE']->id_rol,
                 ], ['asignado_en' => now(), 'estado' => 'activo']);
                 $teachers[] = Docente::firstOrCreate(['id_persona' => $user->persona_id], [
-                    'especialidad' => 'Docencia de demostración '.$i, 'estado' => 'activo',
+                    'especialidad' => 'Docencia de demostración ' . $i, 'estado' => 'activo',
                 ]);
                 $teacherUserIds[] = $user->id_usuario;
             }
@@ -122,12 +122,12 @@ class CatalogoPracticaSanLuisSeeder extends Seeder
             foreach ($courses as $index => [$subject, $programIndex, $price]) {
                 $num = $index + 1;
                 $cost = Costo::firstOrCreate(
-                    ['nombre_concepto' => 'LAB - Tarifa de '.$subject],
+                    ['nombre_concepto' => 'LAB - Tarifa de ' . $subject],
                     ['categoria' => 'curso', 'monto' => $price, 'estado' => 'activo']
                 );
                 $course = Curso::firstOrCreate([
                     'programa_id' => $programs[$programIndex]->id_programa,
-                    'nombre' => 'LAB - '.$subject,
+                    'nombre' => 'LAB - ' . $subject,
                 ], ['costo_id' => $cost->id_costo,
                     'descripcion' => 'Material académico ficticio para pruebas locales.',
                     'estado' => 'activo']);

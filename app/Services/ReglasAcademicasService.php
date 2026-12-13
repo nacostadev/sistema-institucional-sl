@@ -73,7 +73,7 @@ class ReglasAcademicasService
             return;
         }
 
-        $query = UsuarioRol::where('usuario_id', $payload['usuario_id'])->where('estado', 'activo');
+        $query = UsuarioRol::where('usuario_id', $payload['usuario_id'] ?? $record?->getAttribute('usuario_id'))->where('estado', 'activo');
         if ($record) {
             $query->whereKeyNot($record->getKey());
         }
@@ -84,8 +84,10 @@ class ReglasAcademicasService
 
     private function validatePeriod(array $payload): void
     {
-        if (($payload['fecha_inicio'] ?? null) && ($payload['fecha_fin'] ?? null)
-            && $payload['fecha_fin'] < $payload['fecha_inicio']) {
+        if (
+            ($payload['fecha_inicio'] ?? null) && ($payload['fecha_fin'] ?? null)
+            && $payload['fecha_fin'] < $payload['fecha_inicio']
+        ) {
             $this->fail('fecha_fin', 'La fecha final no puede ser anterior a la fecha de inicio.');
         }
     }
@@ -183,46 +185,48 @@ class ReglasAcademicasService
             // El precio siempre sale de la tarifa vigente, nunca del formulario.
             $curso = $section->curso;
             $costo = $curso?->costo;
-            if (! $curso || $curso->estado !== 'activo' || ! $costo
-                || $costo->estado !== 'activo' || $costo->categoria !== 'curso') {
+            if (
+                ! $curso || $curso->estado !== 'activo' || ! $costo
+                || $costo->estado !== 'activo' || $costo->categoria !== 'curso'
+            ) {
                 $this->fail('seccion_id', 'El curso no tiene una tarifa activa válida para matricular.');
             }
             $payload['precio_aplicado'] = $costo->monto;
         }
     }
 
-private function validatePreviousPeriodDebt(int $studentId, int $sectionId): void
-{
-    // Bloqueamos el registro del estudiante durante la transacción.
-    $student = DB::table('estudiante')
+    private function validatePreviousPeriodDebt(int $studentId, int $sectionId): void
+    {
+        // Bloqueamos el registro del estudiante durante la transacción.
+        $student = DB::table('estudiante')
         ->where('id_persona', $studentId)
         ->lockForUpdate()
         ->first();
 
-    if (! $student || $student->estado !== 'activo') {
-        $this->fail('estudiante_id', 'El estudiante debe estar activo.');
-    }
+        if (! $student || $student->estado !== 'activo') {
+            $this->fail('estudiante_id', 'El estudiante debe estar activo.');
+        }
 
-    // Identificamos el periodo de la nueva matrícula.
-    $startDate = DB::table('seccion as s')
+        // Identificamos el periodo de la nueva matrícula.
+        $startDate = DB::table('seccion as s')
         ->join('periodo as p', 'p.id_periodo', '=', 's.periodo_id')
         ->where('s.id_seccion', $sectionId)
         ->value('p.fecha_inicio');
 
-    if (! $startDate) {
-        $this->fail('seccion_id', 'No se encontró el periodo académico.');
-    }
+        if (! $startDate) {
+            $this->fail('seccion_id', 'No se encontró el periodo académico.');
+        }
 
-    // Sumamos exclusivamente pagos validados de matrículas.
-    $enrollmentPayments = DB::table('pago')
+        // Sumamos exclusivamente pagos validados de matrículas.
+        $enrollmentPayments = DB::table('pago')
         ->select('matricula_id')
         ->selectRaw('SUM(monto) AS abonado')
         ->where('estado', 'validado')
         ->whereNull('cargo_id')
         ->groupBy('matricula_id');
 
-    // Buscamos matrículas formalizadas con saldo anterior pendiente.
-    $unpaidEnrollment = DB::table('matricula as m')
+        // Buscamos matrículas formalizadas con saldo anterior pendiente.
+        $unpaidEnrollment = DB::table('matricula as m')
         ->join('seccion as s', 's.id_seccion', '=', 'm.seccion_id')
         ->join('periodo as p', 'p.id_periodo', '=', 's.periodo_id')
         ->leftJoinSub(
@@ -238,16 +242,16 @@ private function validatePreviousPeriodDebt(int $studentId, int $sectionId): voi
         ->whereRaw('m.precio_aplicado > COALESCE(ab.abonado, 0)')
         ->exists();
 
-    // Sumamos pagos validados de cargos adicionales por separado.
-    $chargePayments = DB::table('pago')
+        // Sumamos pagos validados de cargos adicionales por separado.
+        $chargePayments = DB::table('pago')
         ->select('cargo_id')
         ->selectRaw('SUM(monto) AS abonado')
         ->where('estado', 'validado')
         ->whereNotNull('cargo_id')
         ->groupBy('cargo_id');
 
-    // Buscamos cargos anteriores que todavía tengan saldo.
-    $unpaidCharge = DB::table('cargo_adicional as ca')
+        // Buscamos cargos anteriores que todavía tengan saldo.
+        $unpaidCharge = DB::table('cargo_adicional as ca')
         ->join('periodo as p', 'p.id_periodo', '=', 'ca.periodo_id')
         ->leftJoinSub(
             $chargePayments,
@@ -262,13 +266,13 @@ private function validatePreviousPeriodDebt(int $studentId, int $sectionId): voi
         ->whereRaw('ca.monto_aplicado > COALESCE(ab.abonado, 0)')
         ->exists();
 
-    if ($unpaidEnrollment || $unpaidCharge) {
-        $this->fail(
-            'estudiante_id',
-            'El estudiante tiene deudas pendientes de periodos anteriores.'
-        );
+        if ($unpaidEnrollment || $unpaidCharge) {
+            $this->fail(
+                'estudiante_id',
+                'El estudiante tiene deudas pendientes de periodos anteriores.'
+            );
+        }
     }
-}
     /** Evita cruces solo cuando los calendarios académicos se superponen. */
     private function validateSchedule(array $payload, ?Model $record): void
     {
@@ -280,8 +284,10 @@ private function validatePreviousPeriodDebt(int $studentId, int $sectionId): voi
         // Se valida en el servidor, incluso si se altera manualmente el formulario HTML.
         $inicio = substr((string) $payload['hora_inicio'], 0, 5);
         $fin = substr((string) $payload['hora_fin'], 0, 5);
-        if (! preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $inicio)
-            || ! preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $fin)) {
+        if (
+            ! preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $inicio)
+            || ! preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $fin)
+        ) {
             $this->fail('hora_inicio', 'Ingrese horas válidas en formato HH:MM.');
         }
         [$hi, $mi] = array_map('intval', explode(':', $inicio));
@@ -352,8 +358,10 @@ private function validatePreviousPeriodDebt(int $studentId, int $sectionId): voi
         if ($fecha < $periodo->fecha_inicio->toDateString() || $fecha > $periodo->fecha_fin->toDateString()) {
             $this->fail('fecha_evaluacion', 'La evaluación debe estar dentro de las fechas del periodo.');
         }
-        if ($record && (int) $record->seccion_id !== (int) $payload['seccion_id']
-            && \App\Models\Nota::query()->where('evaluacion_id', $record->getKey())->exists()) {
+        if (
+            $record && (int) $record->seccion_id !== (int) $payload['seccion_id']
+            && \App\Models\Nota::query()->where('evaluacion_id', $record->getKey())->exists()
+        ) {
             $this->fail('seccion_id', 'No se puede mover una evaluación a otra sección cuando ya tiene notas.');
         }
         if (($payload['estado'] ?? 'activa') !== 'activa') {
@@ -404,9 +412,11 @@ private function validatePreviousPeriodDebt(int $studentId, int $sectionId): voi
         if ($fecha < $periodo->fecha_inicio->toDateString() || $fecha > $periodo->fecha_fin->toDateString()) {
             $this->fail('fecha', 'La sesión debe ocurrir dentro del periodo académico.');
         }
-        if ($record && ((int) $record->seccion_id !== (int) $payload['seccion_id']
+        if (
+            $record && ((int) $record->seccion_id !== (int) $payload['seccion_id']
             || substr((string) $record->getRawOriginal('fecha'), 0, 10) !== $fecha)
-            && \App\Models\Asistencia::query()->where('sesion_id', $record->getKey())->exists()) {
+            && \App\Models\Asistencia::query()->where('sesion_id', $record->getKey())->exists()
+        ) {
             $this->fail('fecha', 'No puede mover una sesión que ya tiene asistencias.');
         }
     }
@@ -421,8 +431,10 @@ private function validatePreviousPeriodDebt(int $studentId, int $sectionId): voi
         if ($enrollment->estado !== 'formalizada') {
             $this->fail('matricula_id', 'Solo puede registrarse asistencia de matrículas formalizadas.');
         }
-        if (substr((string) $enrollment->getRawOriginal('fecha_matricula'), 0, 10)
-            > substr((string) $session->getRawOriginal('fecha'), 0, 10)) {
+        if (
+            substr((string) $enrollment->getRawOriginal('fecha_matricula'), 0, 10)
+            > substr((string) $session->getRawOriginal('fecha'), 0, 10)
+        ) {
             $this->fail('sesion_id', 'No se puede registrar asistencia anterior a la matrícula del alumno.');
         }
 
@@ -492,16 +504,22 @@ private function validatePreviousPeriodDebt(int $studentId, int $sectionId): voi
 
     public function validateCancellation(string $module, Model $record): void
     {
-        if ($module === 'cargos' && Pago::query()->where('cargo_id', $record->getKey())
-            ->where('estado', 'validado')->exists()) {
+        if (
+            $module === 'cargos' && Pago::query()->where('cargo_id', $record->getKey())
+            ->where('estado', 'validado')->exists()
+        ) {
             $this->fail('estado', 'El cargo tiene pagos validados. Anule los pagos antes de anular el cargo.');
         }
-        if ($module === 'matriculas' && Pago::query()->where('matricula_id', $record->getKey())
-            ->where('estado', 'validado')->exists()) {
+        if (
+            $module === 'matriculas' && Pago::query()->where('matricula_id', $record->getKey())
+            ->where('estado', 'validado')->exists()
+        ) {
             $this->fail('estado', 'La matrícula tiene pagos validados. Anule los pagos formalmente antes de anular la matrícula.');
         }
-        if ($module === 'secciones' && Matricula::query()->where('seccion_id', $record->getKey())
-            ->where('estado', 'formalizada')->exists()) {
+        if (
+            $module === 'secciones' && Matricula::query()->where('seccion_id', $record->getKey())
+            ->where('estado', 'formalizada')->exists()
+        ) {
             $this->fail('estado', 'La sección tiene matrículas formalizadas y no puede cancelarse.');
         }
     }

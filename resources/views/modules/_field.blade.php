@@ -17,7 +17,19 @@
 
 @if (!($field['readonly'] ?? false))
 <div class="{{ $columnClass ?? 'mb-3' }}">
-    @if ($type === 'checkbox')
+    @if (($field['create_only'] ?? false) && isset($row))
+        {{-- Dato fijo del registro: se muestra, pero no se envía ni se puede cambiar. --}}
+        @php
+            $fixedText = $rowValue;
+            if ($type === 'relation') {
+                $relationKey = config("modulos.items.{$field['module']}.key");
+                $fixedText = ($relations[$name] ?? collect())->firstWhere($relationKey, $rowValue)?->{$field['display']} ?? $rowValue;
+            }
+        @endphp
+        <label class="form-label" for="{{ $inputId }}">{{ $field['label'] }}</label>
+        <input class="form-control" type="text" id="{{ $inputId }}" value="{{ $fixedText }}" disabled>
+        <small class="form-hint">No se puede cambiar. Para otro usuario cree una nueva asignación.</small>
+    @elseif ($type === 'checkbox')
         <input type="hidden" name="{{ $name }}" value="0">
         <div class="form-check form-switch pt-4">
             <input class="form-check-input @if($formHasError)is-invalid @endif" type="checkbox" name="{{ $name }}" value="1" id="{{ $inputId }}" @checked((bool) $value)>
@@ -55,12 +67,13 @@
             </div>
         @endif
         @if($formHasError)<div class="invalid-feedback d-block">{{ $errors->first($name) }}</div>@endif
+        @if(isset($field['hint']) && ! isset($row))<small class="form-hint">{{ $field['hint'] }}</small>@endif
 
         @if ($type === 'password')
             <label class="form-label mt-3" for="{{ $inputId }}-confirmation">Confirmar contraseña</label>
             <input class="form-control @if(old('_form') === $formKey && $errors->has('password_confirmation'))is-invalid @endif" type="password" name="password_confirmation" id="{{ $inputId }}-confirmation" autocomplete="new-password" @required($required)>
             @if(old('_form') === $formKey && $errors->has('password_confirmation'))<div class="invalid-feedback d-block">{{ $errors->first('password_confirmation') }}</div>@endif
-            <small class="form-hint">Mínimo 12 caracteres, con mayúsculas, minúsculas y números.</small>
+            <small class="form-hint">Mínimo 12 caracteres, con mayúscula, minúscula, número y carácter especial (por ejemplo ! o #).</small>
         @endif
     @endif
 </div>

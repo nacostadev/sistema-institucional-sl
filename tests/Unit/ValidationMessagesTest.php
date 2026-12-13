@@ -17,7 +17,7 @@ class ValidationMessagesTest extends TestCase
                 return 'create';
             }
         };
-        $request->setRouteResolver(fn () => new class($module) {
+        $request->setRouteResolver(fn () => new class ($module) {
             public function __construct(private string $module)
             {
             }

@@ -90,7 +90,7 @@ class HerenciaPersonaTest extends TestCase
     private function usuario(string $nombre, string $correo, string $tipo = Persona::EMPLEADO): User
     {
         return User::create([
-            'nombre_usuario' => $nombre, 'tipo_persona' => $tipo, 'dni' => '4'.substr(md5($nombre), 0, 7),
+            'nombre_usuario' => $nombre, 'tipo_persona' => $tipo, 'dni' => '4' . substr(md5($nombre), 0, 7),
             'correo' => $correo, 'nombres' => 'Ana', 'apellidos' => 'Prueba',
             'password' => 'secret-password', 'estado' => 'activo',
         ]);

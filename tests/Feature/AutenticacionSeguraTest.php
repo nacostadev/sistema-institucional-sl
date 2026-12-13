@@ -50,7 +50,7 @@ class AutenticacionSeguraTest extends TestCase
     private function usuario(string $nombre, string $correo = self::CORREO, string $clave = self::CLAVE): User
     {
         $user = User::create([
-            'nombre_usuario' => $nombre, 'tipo_persona' => Persona::EMPLEADO, 'dni' => '4'.substr(md5($nombre), 0, 7),
+            'nombre_usuario' => $nombre, 'tipo_persona' => Persona::EMPLEADO, 'dni' => '4' . substr(md5($nombre), 0, 7),
             'correo' => $correo, 'nombres' => 'Ana', 'apellidos' => 'Prueba',
             'password' => $clave, 'estado' => 'activo',
         ]);
@@ -159,6 +159,27 @@ class AutenticacionSeguraTest extends TestCase
         Mail::assertNothingSent();
     }
 
+    /** R-15: 5 intentos erróneos producen bloqueo temporal con HTTP 429 y quedan en la bitácora. */
+    public function test_cinco_intentos_fallidos_bloquean_con_429_y_se_registran(): void
+    {
+        $this->usuario('ana');
+
+        for ($i = 1; $i <= 5; $i++) {
+            $this->post(route('login.store'), ['usuario' => 'ana', 'clave' => 'incorrecta'])
+                ->assertStatus(302)->assertSessionHasErrors('usuario');
+        }
+
+        // Ni siquiera la contraseña correcta pasa mientras dura el bloqueo.
+        $this->post(route('login.store'), ['usuario' => 'ana', 'clave' => self::CLAVE])
+            ->assertStatus(429)
+            ->assertHeader('Retry-After')
+            ->assertSee('Demasiados intentos');
+
+        Mail::assertNothingSent();
+        $this->assertSame(5, DB::table('audit_logs')->where('accion', 'LOGIN_FAILED')->count());
+        $this->assertSame(1, DB::table('audit_logs')->where('accion', 'LOGIN_BLOCKED')->count());
+    }
+
     private function solicitarRecuperacion(string $correo = self::CORREO): string
     {
         $this->post(route('password.email'), ['correo' => $correo])->assertSessionHas('status');
@@ -225,7 +246,7 @@ class AutenticacionSeguraTest extends TestCase
     public function test_comando_asigna_solo_los_correos_autorizados(): void
     {
         foreach (['ana', 'luis', 'rosa', 'pedro', 'eva'] as $nombre) {
-            $this->usuario($nombre, $nombre.'@example.test');
+            $this->usuario($nombre, $nombre . '@example.test');
         }
 
         $this->artisan('usuarios:asignar-correos', ['--force' => true])->assertSuccessful();

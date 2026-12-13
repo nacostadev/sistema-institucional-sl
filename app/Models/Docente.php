@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use App\Models\Concerns\EsSubtipoDePersona;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -30,12 +31,12 @@ class Docente extends Model
         return $this->belongsTo(Empleado::class, 'id_persona', 'id_persona');
     }
 
-    public function secciones()
+    public function secciones(): HasMany
     {
         return $this->hasMany(Seccion::class, 'docente_id', 'id_persona');
     }
 
-    public function habilitaciones()
+    public function habilitaciones(): HasMany
     {
         return $this->hasMany(DocenteHabilitacion::class, 'docente_id', 'id_persona');
     }

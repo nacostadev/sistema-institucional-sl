@@ -73,6 +73,6 @@ class CodigoAccesoService
 
     private function hash(User $user, string $codigo): string
     {
-        return $this->identidad->hashSecreto(self::PROPOSITO, $user->id_usuario.'|'.$codigo);
+        return $this->identidad->hashSecreto(self::PROPOSITO, $user->id_usuario . '|' . $codigo);
     }
 }

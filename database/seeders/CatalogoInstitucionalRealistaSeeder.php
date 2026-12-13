@@ -89,22 +89,26 @@ class CatalogoInstitucionalRealistaSeeder extends Seeder
             foreach (array_keys($plan) as $nombre) {
                 $programas[] = Programa::firstOrCreate(['nombre' => $nombre], ['estado' => 'activo']);
             }
-            Programa::firstOrCreate(['nombre'=>'Gestión Documental y Archivo'], ['estado'=>'inactivo']);
-            Programa::firstOrCreate(['nombre'=>'Telecomunicaciones Aplicadas'], ['estado'=>'inactivo']);
+            Programa::firstOrCreate(['nombre' => 'Gestión Documental y Archivo'], ['estado' => 'inactivo']);
+            Programa::firstOrCreate(['nombre' => 'Telecomunicaciones Aplicadas'], ['estado' => 'inactivo']);
 
             $periodos = [];
-            foreach ([
+            foreach (
+                [
                 '2026-I' => ['2026-03-02','2026-07-17','cerrado'],
                 '2026-II' => ['2026-08-03','2026-12-18','activo'],
                 '2027-I' => ['2027-03-01','2027-07-16','planificado'],
                 '2027-II' => ['2027-08-02','2027-12-17','planificado'],
-            ] as $codigo => [$inicio,$fin,$estado]) {
-                $periodos[$codigo] = Periodo::firstOrCreate(['codigo'=>$codigo], [
-                    'fecha_inicio'=>$inicio, 'fecha_fin'=>$fin, 'estado'=>$estado,
+                ] as $codigo => [$inicio,$fin,$estado]
+            ) {
+                $periodos[$codigo] = Periodo::firstOrCreate(['codigo' => $codigo], [
+                    'fecha_inicio' => $inicio, 'fecha_fin' => $fin, 'estado' => $estado,
                 ]);
-                if ($periodos[$codigo]->fecha_inicio->toDateString() !== $inicio
-                    || $periodos[$codigo]->fecha_fin->toDateString() !== $fin) {
-                    throw new RuntimeException('El periodo '.$codigo.' ya existe con otras fechas. No se modifica.');
+                if (
+                    $periodos[$codigo]->fecha_inicio->toDateString() !== $inicio
+                    || $periodos[$codigo]->fecha_fin->toDateString() !== $fin
+                ) {
+                    throw new RuntimeException('El periodo ' . $codigo . ' ya existe con otras fechas. No se modifica.');
                 }
             }
 
@@ -123,13 +127,18 @@ class CatalogoInstitucionalRealistaSeeder extends Seeder
                 $n = $i + 1;
                 $activo = $i < 12;
                 $usuario = $this->usuario(
-                    sprintf('sl.2026.prof%02d', $n), sprintf('prof%02d@academia.example.test', $n),
-                    sprintf('94%06d', 100000 + $n), $nombres[$i], $apellidos[$i], $activo, Persona::EMPLEADO
+                    sprintf('sl.2026.prof%02d', $n),
+                    sprintf('prof%02d@academia.example.test', $n),
+                    sprintf('94%06d', 100000 + $n),
+                    $nombres[$i],
+                    $apellidos[$i],
+                    $activo,
+                    Persona::EMPLEADO
                 );
                 $this->asignarRol($usuario, $roles['DOCENTE']);
                 $usuariosDocentes[$i] = $usuario;
-                $docentes[$i] = Docente::firstOrCreate(['id_persona'=>$usuario->persona_id], [
-                    'especialidad'=>array_keys($plan)[intdiv($i, 2) % 6], 'estado'=>$activo ? 'activo' : 'inactivo',
+                $docentes[$i] = Docente::firstOrCreate(['id_persona' => $usuario->persona_id], [
+                    'especialidad' => array_keys($plan)[intdiv($i, 2) % 6], 'estado' => $activo ? 'activo' : 'inactivo',
                 ]);
             }
             $estudiantes = [];
@@ -137,13 +146,17 @@ class CatalogoInstitucionalRealistaSeeder extends Seeder
                 $n = $i + 1;
                 $activo = $i < 52;
                 $usuario = $this->usuario(
-                    sprintf('sl.2026.est%03d', $n), sprintf('est%03d@academia.example.test', $n),
-                    sprintf('95%06d', 100000 + $n), $nombres[$i % count($nombres)],
-                    $apellidos[(($i * 7) + intdiv($i, 20)) % count($apellidos)], $activo, Persona::ESTUDIANTE
+                    sprintf('sl.2026.est%03d', $n),
+                    sprintf('est%03d@academia.example.test', $n),
+                    sprintf('95%06d', 100000 + $n),
+                    $nombres[$i % count($nombres)],
+                    $apellidos[(($i * 7) + intdiv($i, 20)) % count($apellidos)],
+                    $activo,
+                    Persona::ESTUDIANTE
                 );
                 $this->asignarRol($usuario, $roles['ALUMNO']);
-                $estudiantes[$i] = Estudiante::firstOrCreate(['id_persona'=>$usuario->persona_id], [
-                    'codigo_estudiante'=>sprintf('2026-%04d', $n), 'estado'=>$activo ? 'activo' : 'inactivo',
+                $estudiantes[$i] = Estudiante::firstOrCreate(['id_persona' => $usuario->persona_id], [
+                    'codigo_estudiante' => sprintf('2026-%04d', $n), 'estado' => $activo ? 'activo' : 'inactivo',
                 ]);
             }
 
@@ -154,11 +167,11 @@ class CatalogoInstitucionalRealistaSeeder extends Seeder
                 $nombre = $tipo === 'virtual'
                     ? sprintf('Sala virtual %02d', $i - 17)
                     : sprintf('%s %02d', $i % 4 === 0 ? 'Laboratorio' : 'Aula', $i + 1);
-                $aulas[$i] = Aula::firstOrCreate(['nombre'=>$nombre], [
-                    'tipo'=>$tipo, 'capacidad'=>30 + (($i % 6) * 5), 'estado'=>$activo ? 'activo' : 'inactivo',
+                $aulas[$i] = Aula::firstOrCreate(['nombre' => $nombre], [
+                    'tipo' => $tipo, 'capacidad' => 30 + (($i % 6) * 5), 'estado' => $activo ? 'activo' : 'inactivo',
                 ]);
                 if ($activo && ($aulas[$i]->estado !== 'activo' || (int) $aulas[$i]->capacidad < 24)) {
-                    throw new RuntimeException('El aula '.$nombre.' ya existe, pero no tiene el estado/cupo esperado.');
+                    throw new RuntimeException('El aula ' . $nombre . ' ya existe, pero no tiene el estado/cupo esperado.');
                 }
             }
 
@@ -169,16 +182,18 @@ class CatalogoInstitucionalRealistaSeeder extends Seeder
                 foreach ($materias as $j => $nombre) {
                     $activo = $indice < 32;
                     $tarifas[$indice] = Costo::firstOrCreate([
-                        'nombre_concepto'=>'Tarifa de '.$nombre,
-                    ], ['categoria'=>'curso', 'monto'=>200 + ($indice % 9) * 15, 'estado'=>$activo ? 'activo' : 'inactivo']);
+                        'nombre_concepto' => 'Tarifa de ' . $nombre,
+                    ], ['categoria' => 'curso', 'monto' => 200 + ($indice % 9) * 15, 'estado' => $activo ? 'activo' : 'inactivo']);
                     $cursos[$indice] = Curso::firstOrCreate([
-                        'programa_id'=>$programas[$p]->getKey(), 'nombre'=>$nombre,
-                    ], ['costo_id'=>$tarifas[$indice]->getKey(),
-                        'descripcion'=>'Unidad didáctica del plan formativo de '.$programas[$p]->nombre.'.',
-                        'estado'=>$activo ? 'activo' : 'inactivo']);
-                    if ((int) $cursos[$indice]->costo_id !== (int) $tarifas[$indice]->getKey()
-                        || ($activo && $cursos[$indice]->estado !== 'activo')) {
-                        throw new RuntimeException('El curso '.$nombre.' ya existe con tarifa/estado incompatible.');
+                        'programa_id' => $programas[$p]->getKey(), 'nombre' => $nombre,
+                    ], ['costo_id' => $tarifas[$indice]->getKey(),
+                        'descripcion' => 'Unidad didáctica del plan formativo de ' . $programas[$p]->nombre . '.',
+                        'estado' => $activo ? 'activo' : 'inactivo']);
+                    if (
+                        (int) $cursos[$indice]->costo_id !== (int) $tarifas[$indice]->getKey()
+                        || ($activo && $cursos[$indice]->estado !== 'activo')
+                    ) {
+                        throw new RuntimeException('El curso ' . $nombre . ' ya existe con tarifa/estado incompatible.');
                     }
                     $indice++;
                 }
@@ -199,11 +214,11 @@ class CatalogoInstitucionalRealistaSeeder extends Seeder
                 $curso = $cursos[$cursoIndex];
                 $periodo = $periodos[$pasado ? '2026-I' : ($futuro ? '2027-I' : '2026-II')];
                 $seccion = Seccion::firstOrCreate([
-                    'curso_id'=>$curso->getKey(),
-                    'periodo_id'=>$periodo->getKey(),
-                    'nombre'=>$futuro ? 'B' : 'A',
-                ], ['docente_id'=>$docente->getKey(), 'cupo_maximo'=>24,
-                    'estado'=>$pasado ? 'cerrada' : ($futuro ? 'planificada' : ($i < 28 ? 'abierta' : 'cerrada')),
+                    'curso_id' => $curso->getKey(),
+                    'periodo_id' => $periodo->getKey(),
+                    'nombre' => $futuro ? 'B' : 'A',
+                ], ['docente_id' => $docente->getKey(), 'cupo_maximo' => 24,
+                    'estado' => $pasado ? 'cerrada' : ($futuro ? 'planificada' : ($i < 28 ? 'abierta' : 'cerrada')),
                 ]);
                 if ($i < 32) {
                     $seccionesActuales[$i] = $seccion;
@@ -215,12 +230,12 @@ class CatalogoInstitucionalRealistaSeeder extends Seeder
                     ['13:00:00','15:00:00'], ['15:15:00','17:15:00'],
                 ][intdiv($i, 5) % 4];
                 Horario::firstOrCreate([
-                    'seccion_id'=>$seccion->getKey(), 'dia_semana'=>$dia, 'hora_inicio'=>$hora[0],
-                ], ['aula_id'=>$aula->getKey(), 'hora_fin'=>$hora[1], 'estado'=>$pasado ? 'inactivo' : 'activo']);
+                    'seccion_id' => $seccion->getKey(), 'dia_semana' => $dia, 'hora_inicio' => $hora[0],
+                ], ['aula_id' => $aula->getKey(), 'hora_fin' => $hora[1], 'estado' => $pasado ? 'inactivo' : 'activo']);
                 if ($i < 44) {
                     DocenteHabilitacion::firstOrCreate([
-                        'docente_id'=>$docente->getKey(), 'curso_id'=>$curso->getKey(),
-                    ], ['habilitado'=>1]);
+                        'docente_id' => $docente->getKey(), 'curso_id' => $curso->getKey(),
+                    ], ['habilitado' => 1]);
                 }
             }
 
@@ -229,18 +244,18 @@ class CatalogoInstitucionalRealistaSeeder extends Seeder
             for ($i = 0; $i < 28; $i++) {
                 $seccion = $seccionesActuales[$i];
                 $matriculas[$i] = Matricula::firstOrCreate([
-                    'estudiante_id'=>$estudiantes[$i]->getKey(), 'seccion_id'=>$seccion->getKey(),
-                ], ['fecha_matricula'=>'2026-08-06', 'precio_aplicado'=>$tarifas[$i]->monto,
-                    'estado'=>'formalizada', 'registrado_por'=>$adminId]);
+                    'estudiante_id' => $estudiantes[$i]->getKey(), 'seccion_id' => $seccion->getKey(),
+                ], ['fecha_matricula' => '2026-08-06', 'precio_aplicado' => $tarifas[$i]->monto,
+                    'estado' => 'formalizada', 'registrado_por' => $adminId]);
             }
             // Historial legítimo de retiros sin pagos asociados.
             for ($i = 0; $i < 5; $i++) {
                 Matricula::firstOrCreate([
-                    'estudiante_id'=>$estudiantes[35 + $i]->getKey(),
-                    'seccion_id'=>$seccionesActuales[($i + 1) % 28]->getKey(),
-                ], ['fecha_matricula'=>'2026-08-11',
-                    'precio_aplicado'=>$tarifas[($i + 1) % 28]->monto,
-                    'estado'=>$i % 2 ? 'anulada' : 'retirada', 'registrado_por'=>$adminId]);
+                    'estudiante_id' => $estudiantes[35 + $i]->getKey(),
+                    'seccion_id' => $seccionesActuales[($i + 1) % 28]->getKey(),
+                ], ['fecha_matricula' => '2026-08-11',
+                    'precio_aplicado' => $tarifas[($i + 1) % 28]->monto,
+                    'estado' => $i % 2 ? 'anulada' : 'retirada', 'registrado_por' => $adminId]);
             }
             // Grupos con notas y asistencias, distribuidos entre estados válidos.
             $asistencias = ['presente','presente','tardanza','falta','justificado'];
@@ -249,25 +264,25 @@ class CatalogoInstitucionalRealistaSeeder extends Seeder
                 $matricula = $matriculas[$i];
                 foreach ([['Evaluación parcial',40,'2026-09-18'],['Evaluación final',60,'2026-10-23']] as $j => [$titulo,$peso,$fecha]) {
                     $evaluacion = Evaluacion::firstOrCreate([
-                        'seccion_id'=>$seccion->getKey(),'titulo'=>$titulo,
-                    ], ['ponderacion'=>$peso,'fecha_evaluacion'=>$fecha,'estado'=>'activa']);
+                        'seccion_id' => $seccion->getKey(),'titulo' => $titulo,
+                    ], ['ponderacion' => $peso,'fecha_evaluacion' => $fecha,'estado' => 'activa']);
                     Nota::firstOrCreate([
-                        'evaluacion_id'=>$evaluacion->getKey(),'matricula_id'=>$matricula->getKey(),
-                    ], ['seccion_id'=>$seccion->getKey(),
-                        'calificacion'=>10 + (($i + $j * 3) % 11),
-                        'registrada_por'=>$usuariosDocentes[(intdiv($i, 6) * 2 + ($i % 2)) % 12]->getKey(),
-                        'actualizada_en'=>'2026-10-24 09:00:00']);
+                        'evaluacion_id' => $evaluacion->getKey(),'matricula_id' => $matricula->getKey(),
+                    ], ['seccion_id' => $seccion->getKey(),
+                        'calificacion' => 10 + (($i + $j * 3) % 11),
+                        'registrada_por' => $usuariosDocentes[(intdiv($i, 6) * 2 + ($i % 2)) % 12]->getKey(),
+                        'actualizada_en' => '2026-10-24 09:00:00']);
                 }
                 $dia = ($i % 5) + 1;
                 $fechaSesion = CarbonImmutable::parse('2026-10-01')->next($dia)->toDateString();
                 $sesion = SesionClase::firstOrCreate([
-                    'seccion_id'=>$seccion->getKey(),'fecha'=>$fechaSesion,
-                ], ['tema'=>['Introducción y objetivos de aprendizaje',
+                    'seccion_id' => $seccion->getKey(),'fecha' => $fechaSesion,
+                ], ['tema' => ['Introducción y objetivos de aprendizaje',
                     'Resolución de casos aplicados', 'Práctica guiada y retroalimentación'][$i % 3],
-                    'creada_por'=>$usuariosDocentes[(intdiv($i, 6) * 2 + ($i % 2)) % 12]->getKey()]);
+                    'creada_por' => $usuariosDocentes[(intdiv($i, 6) * 2 + ($i % 2)) % 12]->getKey()]);
                 Asistencia::firstOrCreate([
-                    'sesion_id'=>$sesion->getKey(),'matricula_id'=>$matricula->getKey(),
-                ], ['estado'=>$asistencias[$i % count($asistencias)]]);
+                    'sesion_id' => $sesion->getKey(),'matricula_id' => $matricula->getKey(),
+                ], ['estado' => $asistencias[$i % count($asistencias)]]);
             }
 
             // Pagos de matrículas: validados completos, parciales y algunos pendientes.
@@ -277,21 +292,21 @@ class CatalogoInstitucionalRealistaSeeder extends Seeder
                 $abono = $i % 4 === 0 ? $importe : round($importe * 0.50, 2);
                 $this->pago($matricula, null, $abono, $estado, $adminId, sprintf('MAT%06d', $i + 1));
             }
-            $tarifaTramite = Costo::firstOrCreate(['nombre_concepto'=>'Constancia de estudios'], [
-                'categoria'=>'tramite','monto'=>35,'estado'=>'activo',
+            $tarifaTramite = Costo::firstOrCreate(['nombre_concepto' => 'Constancia de estudios'], [
+                'categoria' => 'tramite','monto' => 35,'estado' => 'activo',
             ]);
-            Costo::firstOrCreate(['nombre_concepto'=>'Servicio de biblioteca (periodo anterior)'], [
-                'categoria'=>'otro','monto'=>25,'estado'=>'inactivo',
+            Costo::firstOrCreate(['nombre_concepto' => 'Servicio de biblioteca (periodo anterior)'], [
+                'categoria' => 'otro','monto' => 25,'estado' => 'inactivo',
             ]);
             for ($i = 0; $i < 10; $i++) {
                 $estado = $i < 4 ? 'pagado' : ($i < 8 ? 'pendiente' : 'anulado');
                 $cargo = CargoAdicional::firstOrCreate([
-                    'referencia_interna'=>sprintf('CONST-2026-%04d', $i + 1),
-                ], ['estudiante_id'=>$estudiantes[$i]->getKey(),
-                    'periodo_id'=>$periodos['2026-II']->getKey(),
-                    'costo_id'=>$tarifaTramite->getKey(),
-                    'monto_aplicado'=>35, 'fecha_cargo'=>'2026-10-02',
-                    'fecha_vencimiento'=>'2026-11-02', 'estado'=>$estado, 'registrado_por'=>$adminId]);
+                    'referencia_interna' => sprintf('CONST-2026-%04d', $i + 1),
+                ], ['estudiante_id' => $estudiantes[$i]->getKey(),
+                    'periodo_id' => $periodos['2026-II']->getKey(),
+                    'costo_id' => $tarifaTramite->getKey(),
+                    'monto_aplicado' => 35, 'fecha_cargo' => '2026-10-02',
+                    'fecha_vencimiento' => '2026-11-02', 'estado' => $estado, 'registrado_por' => $adminId]);
                 if ($i < 4) {
                     $this->pago($matriculas[$i], $cargo, 35, 'validado', $adminId, sprintf('CAR%06d', $i + 1));
                 }
@@ -304,38 +319,40 @@ class CatalogoInstitucionalRealistaSeeder extends Seeder
 
     private function usuario(string $nombre, string $correo, string $dni, string $nombres, string $apellidos, bool $activo, string $tipoPersona): User
     {
-        $usuario = User::firstOrCreate(['nombre_usuario'=>$nombre], [
-            'tipo_persona'=>$tipoPersona, 'dni'=>$dni,'correo'=>$correo,'nombres'=>$nombres,'apellidos'=>$apellidos,
-            'password'=>self::PASSWORD,'estado'=>$activo ? 'activo' : 'inactivo',
+        $usuario = User::firstOrCreate(['nombre_usuario' => $nombre], [
+            'tipo_persona' => $tipoPersona, 'dni' => $dni,'correo' => $correo,'nombres' => $nombres,'apellidos' => $apellidos,
+            'password' => self::PASSWORD,'estado' => $activo ? 'activo' : 'inactivo',
         ]);
         if ($usuario->correo !== $correo) {
-            throw new RuntimeException('Colisión del usuario '.$nombre.' con correo distinto. No se modifica.');
+            throw new RuntimeException('Colisión del usuario ' . $nombre . ' con correo distinto. No se modifica.');
         }
         return $usuario;
     }
 
     private function asignarRol(User $usuario, Rol $rol): void
     {
-        UsuarioRol::firstOrCreate(['usuario_id'=>$usuario->getKey(),'rol_id'=>$rol->getKey()], [
-            'asignado_en'=>'2026-07-20 09:00:00','estado'=>'activo',
+        UsuarioRol::firstOrCreate(['usuario_id' => $usuario->getKey(),'rol_id' => $rol->getKey()], [
+            'asignado_en' => '2026-07-20 09:00:00','estado' => 'activo',
         ]);
     }
 
     private function pago(Matricula $matricula, ?CargoAdicional $cargo, float $monto, string $estado, int $actor, string $numero): void
     {
-        $pago = Pago::firstOrCreate(['serie_comprobante'=>'ACA26','numero_comprobante'=>$numero], [
-            'matricula_id'=>$matricula->getKey(),
-            'cargo_id'=>$cargo?->getKey(),
-            'monto'=>round($monto, 2), 'fecha_pago'=>'2026-10-26 10:00:00',
-            'estado'=>$estado, 'registrado_por'=>$actor,
-            'validado_por'=>$estado==='validado' ? $actor : null,
-            'validado_en'=>$estado==='validado' ? '2026-10-26 11:00:00' : null,
-            'creado_en'=>'2026-10-26 10:00:00',
+        $pago = Pago::firstOrCreate(['serie_comprobante' => 'ACA26','numero_comprobante' => $numero], [
+            'matricula_id' => $matricula->getKey(),
+            'cargo_id' => $cargo?->getKey(),
+            'monto' => round($monto, 2), 'fecha_pago' => '2026-10-26 10:00:00',
+            'estado' => $estado, 'registrado_por' => $actor,
+            'validado_por' => $estado === 'validado' ? $actor : null,
+            'validado_en' => $estado === 'validado' ? '2026-10-26 11:00:00' : null,
+            'creado_en' => '2026-10-26 10:00:00',
         ]);
-        if ((int) $pago->matricula_id !== (int) $matricula->getKey()
+        if (
+            (int) $pago->matricula_id !== (int) $matricula->getKey()
             || ($pago->cargo_id === null ? null : (int) $pago->cargo_id)
-                !== ($cargo?->getKey() === null ? null : (int) $cargo->getKey())) {
-            throw new RuntimeException('Colisión del comprobante '.$numero.' con otro destino.');
+                !== ($cargo?->getKey() === null ? null : (int) $cargo->getKey())
+        ) {
+            throw new RuntimeException('Colisión del comprobante ' . $numero . ' con otro destino.');
         }
     }
 }

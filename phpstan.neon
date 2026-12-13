@@ -1,0 +1,13 @@
+# R-05 (A.8.25 / A.8.29): análisis estático del código Laravel con PHPStan (extensión Larastan).
+includes:
+    - vendor/larastan/larastan/extension.neon
+
+parameters:
+    level: 5
+    paths:
+        - app
+        - routes
+    tmpDir: storage/framework/phpstan
+    # El esquema real se crea con database/sql/001_instalacion_nueva.sql (no con migraciones).
+    squashedMigrationsPath:
+        - database/sql

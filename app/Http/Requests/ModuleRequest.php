@@ -153,8 +153,10 @@ abstract class ModuleRequest extends FormRequest
                 'descripcion' => ['required', 'string', 'max:160'], 'estado' => ['nullable', Rule::in(['activo', 'inactivo'])],
             ],
             'asignaciones-rol' => [
-                'usuario_id' => ['required', 'integer', 'exists:usuario,id_usuario'], 'rol_id' => ['required', 'integer', 'exists:rol,id_rol'],
-                'asignado_en' => ['nullable', 'date'], 'estado' => ['nullable', Rule::in(['activo', 'inactivo'])],
+                // El usuario de una asignación no cambia al editar; la fecha la fija el servidor.
+                'usuario_id' => $creating ? ['required', 'integer', 'exists:usuario,id_usuario'] : ['prohibited'],
+                'rol_id' => ['required', 'integer', Rule::exists('rol', 'id_rol')->where('estado', 'activo')],
+                'asignado_en' => ['prohibited'], 'estado' => ['nullable', Rule::in(['activo', 'inactivo'])],
             ],
             default => [],
         };

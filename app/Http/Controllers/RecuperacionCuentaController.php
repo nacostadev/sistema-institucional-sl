@@ -24,10 +24,10 @@ class RecuperacionCuentaController extends Controller
             ['required' => 'Ingrese su correo registrado.', 'email' => 'Ingrese un correo electrónico válido.', 'max' => 'El correo no debe superar :max caracteres.']
         );
 
-        $clave = 'recuperacion|'.hash('sha256', mb_strtolower($datos['correo'])).'|'.$request->ip();
+        $clave = 'recuperacion|' . hash('sha256', mb_strtolower($datos['correo'])) . '|' . $request->ip();
         if (RateLimiter::tooManyAttempts($clave, 3)) {
             throw ValidationException::withMessages([
-                'correo' => 'Demasiadas solicitudes. Inténtelo en '.RateLimiter::availableIn($clave).' segundos.',
+                'correo' => 'Demasiadas solicitudes. Inténtelo en ' . RateLimiter::availableIn($clave) . ' segundos.',
             ]);
         }
         RateLimiter::hit($clave, 300);

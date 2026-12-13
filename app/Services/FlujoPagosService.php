@@ -58,8 +58,10 @@ class FlujoPagosService
             $cargo = $this->cargarCargo($matricula, $referencia->cargo_id);
             $pago = Pago::query()->whereKey($id)->lockForUpdate()->firstOrFail();
 
-            if ($pago->estado !== 'pendiente' || (int) $pago->matricula_id !== (int) $matricula->getKey()
-                || ($pago->cargo_id !== null ? (int) $pago->cargo_id : null) !== ($cargo?->getKey() !== null ? (int) $cargo->getKey() : null)) {
+            if (
+                $pago->estado !== 'pendiente' || (int) $pago->matricula_id !== (int) $matricula->getKey()
+                || ($pago->cargo_id !== null ? (int) $pago->cargo_id : null) !== ($cargo?->getKey() !== null ? (int) $cargo->getKey() : null)
+            ) {
                 $this->fallar('estado', 'El pago cambió de estado o destino. Actualice la página.');
             }
 
@@ -88,9 +90,11 @@ class FlujoPagosService
             $this->cargarCargo($matricula, $referencia->cargo_id, true);
             $pago = Pago::query()->whereKey($id)->lockForUpdate()->firstOrFail();
 
-            if (! in_array($pago->estado, ['pendiente', 'validado'], true)
+            if (
+                ! in_array($pago->estado, ['pendiente', 'validado'], true)
                 || (int) $pago->matricula_id !== (int) $matricula->getKey()
-                || ($pago->cargo_id !== null ? (int) $pago->cargo_id : null) !== ($referencia->cargo_id !== null ? (int) $referencia->cargo_id : null)) {
+                || ($pago->cargo_id !== null ? (int) $pago->cargo_id : null) !== ($referencia->cargo_id !== null ? (int) $referencia->cargo_id : null)
+            ) {
                 $this->fallar('estado', 'El pago ya fue anulado o cambió. Actualice la página.');
             }
 

@@ -65,6 +65,14 @@ return [
             'replace_placeholders' => true,
         ],
 
+        // R-01 / R-11 / R-13: bitácora de la tarea programada de respaldo y de las restauraciones de prueba.
+        'respaldos' => [
+            'driver' => 'single',
+            'path' => storage_path('logs/respaldos.log'),
+            'level' => 'info',
+            'replace_placeholders' => true,
+        ],
+
         'daily' => [
             'driver' => 'daily',
             'path' => storage_path('logs/laravel.log'),
@@ -89,7 +97,7 @@ return [
             'handler_with' => [
                 'host' => env('PAPERTRAIL_URL'),
                 'port' => env('PAPERTRAIL_PORT'),
-                'connectionString' => 'tls://'.env('PAPERTRAIL_URL').':'.env('PAPERTRAIL_PORT'),
+                'connectionString' => 'tls://' . env('PAPERTRAIL_URL') . ':' . env('PAPERTRAIL_PORT'),
             ],
             'processors' => [PsrLogMessageProcessor::class],
         ],

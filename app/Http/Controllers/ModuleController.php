@@ -36,6 +36,8 @@ class ModuleController extends Controller
             $query->with(['roles', 'persona']);
         } elseif (in_array($module, ['docentes', 'estudiantes', 'empleados'], true)) {
             $query->with(['persona', 'usuario']);
+        } elseif ($module === 'asignaciones-rol') {
+            $query->with(['usuario.persona', 'rol']);
         }
 
         $term = Str::of((string) $request->query('buscar'))->trim()->limit(80, '')->toString();
@@ -43,8 +45,15 @@ class ModuleController extends Controller
             $query->where(function (Builder $search) use ($definition, $term): void {
                 foreach ($definition['search'] as $index => $field) {
                     $index === 0
-                        ? $search->where($field, 'like', '%'.$term.'%')
-                        : $search->orWhere($field, 'like', '%'.$term.'%');
+                        ? $search->where($field, 'like', '%' . $term . '%')
+                        : $search->orWhere($field, 'like', '%' . $term . '%');
+                }
+            });
+        } elseif ($term !== '' && ($definition['search_relations'] ?? []) !== []) {
+            // Búsqueda por columnas de tablas relacionadas (p. ej. usuario o rol de una asignación).
+            $query->where(function (Builder $search) use ($definition, $term): void {
+                foreach ($definition['search_relations'] as $relation => $column) {
+                    $search->orWhereHas($relation, fn (Builder $related) => $related->where($column, 'like', '%' . $term . '%'));
                 }
             });
         }
@@ -63,6 +72,7 @@ class ModuleController extends Controller
             'canDelete' => $module !== 'pagos' && isset($definition['delete_state']) && $this->authorization->can($user, $module, 'delete'),
             'canValidarPago' => $module === 'pagos' && $this->authorization->can($user, 'pagos', 'validar'),
             'canAnularPago' => $module === 'pagos' && $this->authorization->can($user, 'pagos', 'anular'),
+            'canGestionarRoles' => $module === 'usuarios' && $this->authorization->can($user, 'asignaciones-rol', 'create'),
             'userRole' => $user->rol?->nombre_rol ?? 'Invitado',
         ]);
     }
@@ -75,8 +85,12 @@ class ModuleController extends Controller
         $user = $request->user();
         $this->authorization->authorizePayload($user, $module, $payload);
 
+        $rolAnterior = null;
         try {
-            DB::transaction(function () use ($definition, $module, &$payload): void {
+            DB::transaction(function () use ($definition, $module, &$payload, &$rolAnterior): void {
+                if ($module === 'asignaciones-rol') {
+                    $rolAnterior = $this->inactivarRolActivo((int) $payload['usuario_id'], $payload);
+                }
                 $this->rules->validate($module, $payload);
                 if ($module === 'usuarios') {
                     // El rol inicial se asigna dentro de la misma transacción que el usuario.
@@ -105,6 +119,12 @@ class ModuleController extends Controller
             return back()->withInput()->with('error', 'No se pudo crear el registro. Revise los datos o contacte al administrador.');
         }
 
+        if ($module === 'asignaciones-rol') {
+            return back()->with('message', $rolAnterior
+                ? "Rol asignado correctamente. El rol anterior ({$rolAnterior}) quedó inactivo."
+                : 'Rol asignado correctamente.');
+        }
+
         return back()->with('message', 'Registro creado correctamente.');
     }
 
@@ -123,6 +143,9 @@ class ModuleController extends Controller
 
         try {
             DB::transaction(function () use ($record, $module, &$payload): void {
+                if ($module === 'asignaciones-rol') {
+                    $this->inactivarRolActivo((int) $record->getAttribute('usuario_id'), $payload, (int) $record->getKey());
+                }
                 $this->rules->validate($module, $payload, $record);
                 $record->update($payload);
             });
@@ -217,8 +240,10 @@ class ModuleController extends Controller
             }
 
             // Los selectores de docente/estudiante no pueden ofrecer usuarios con otro perfil.
-            if ($field['name'] === 'usuario_id' && $field['module'] === 'usuarios'
-                && in_array($definition['table'], ['docente', 'estudiante', 'empleado'], true)) {
+            if (
+                $field['name'] === 'usuario_id' && $field['module'] === 'usuarios'
+                && in_array($definition['table'], ['docente', 'estudiante', 'empleado'], true)
+            ) {
                 $tipo = $definition['table'] === 'estudiante' ? \App\Models\Persona::ESTUDIANTE : \App\Models\Persona::EMPLEADO;
                 $query->where('estado', 'activo')
                     ->whereHas('persona', fn (Builder $persona) => $persona->where('tipo_persona', $tipo));
@@ -234,6 +259,9 @@ class ModuleController extends Controller
 
             if ($field['module'] === 'roles' && $field['name'] === 'rol_id') {
                 $query->where('estado', 'activo');
+            }
+            if ($field['module'] === 'usuarios') {
+                $query->with('persona');
             }
             $relations[$field['name']] = $query->orderBy($relationDefinition['key'])->limit(500)->get();
         }
@@ -257,7 +285,7 @@ class ModuleController extends Controller
                 $payload['fecha_matricula'] = now()->toDateString();
                 $payload['registrado_por'] = Auth::id();
             }
-} elseif ($module === 'notas') {
+        } elseif ($module === 'notas') {
             $payload['registrada_por'] = Auth::id();
         } elseif ($module === 'sesiones') {
             $payload['creada_por'] = Auth::id();
@@ -268,8 +296,9 @@ class ModuleController extends Controller
                 $payload['registrado_por'] = Auth::id();
                 $payload['creado_en'] ??= now();
             }
-        } elseif ($module === 'asignaciones-rol') {
-            $payload['asignado_en'] ??= now();
+        } elseif ($module === 'asignaciones-rol' && $creating) {
+            // La fecha la fija el servidor; no se escribe a mano.
+            $payload['asignado_en'] = now();
         }
 
         $limpio = array_filter($payload, static fn ($value) => $value !== null);
@@ -281,11 +310,34 @@ class ModuleController extends Controller
         return $limpio;
     }
 
+    /**
+     * Reasignación: si la asignación queda activa, el rol activo previo del usuario se
+     * inactiva en la misma transacción (cada cambio pasa por el observador de auditoría).
+     * Devuelve el nombre del rol inactivado, si lo había.
+     */
+    private function inactivarRolActivo(int $usuarioId, array $payload, ?int $exceptoId = null): ?string
+    {
+        if (($payload['estado'] ?? 'activo') !== 'activo') {
+            return null;
+        }
+
+        $anteriores = \App\Models\UsuarioRol::query()->with('rol')
+            ->where('usuario_id', $usuarioId)->where('estado', 'activo')
+            ->when($exceptoId, fn (Builder $q) => $q->whereKeyNot($exceptoId))
+            ->lockForUpdate()->get();
+
+        foreach ($anteriores as $anterior) {
+            $anterior->update(['estado' => 'inactivo']);
+        }
+
+        return $anteriores->map(fn (Model $a) => $a->getRelation('rol')?->getAttribute('nombre_rol'))->filter()->join(', ') ?: null;
+    }
+
     private function roleTitle(string $title, User $user): string
     {
         return match ($this->authorization->roleCode($user)) {
-            'DOCENTE' => in_array($title, ['Cursos', 'Secciones', 'Horarios', 'Estudiantes'], true) ? 'Mis '.$title : $title,
-            'ALUMNO', 'ESTUDIANTE' => in_array($title, ['Cursos', 'Secciones', 'Horarios', 'Matrículas', 'Calificaciones'], true) ? 'Mis '.$title : $title,
+            'DOCENTE' => in_array($title, ['Cursos', 'Secciones', 'Horarios', 'Estudiantes'], true) ? 'Mis ' . $title : $title,
+            'ALUMNO', 'ESTUDIANTE' => in_array($title, ['Cursos', 'Secciones', 'Horarios', 'Matrículas', 'Calificaciones'], true) ? 'Mis ' . $title : $title,
             default => $title,
         };
     }

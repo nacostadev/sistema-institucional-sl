@@ -30,7 +30,7 @@ final class RespuestaPasarela
         return preg_replace_callback('/\b[2-6](?:[ -]?\d){12,18}\b/', function (array $coincidencia): string {
             $digitos = preg_replace('/\D/', '', $coincidencia[0]);
 
-            return self::luhn($digitos) ? '****'.substr($digitos, -4) : $coincidencia[0];
+            return self::luhn($digitos) ? '****' . substr($digitos, -4) : $coincidencia[0];
         }, $texto);
     }
 

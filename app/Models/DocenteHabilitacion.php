@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Model;
 
 class DocenteHabilitacion extends Model
@@ -17,12 +18,12 @@ class DocenteHabilitacion extends Model
         return ['habilitado' => 'boolean'];
     }
 
-    public function docente()
+    public function docente(): BelongsTo
     {
         return $this->belongsTo(Docente::class, 'docente_id', 'id_persona');
     }
 
-    public function curso()
+    public function curso(): BelongsTo
     {
         return $this->belongsTo(Curso::class, 'curso_id', 'id_curso');
     }

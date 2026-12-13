@@ -20,24 +20,34 @@ class ReglasFormularioLabTest extends TestCase
     {
         parent::setUp();
         Schema::create('periodo', static function (Blueprint $t) {
-            $t->bigIncrements('id_periodo'); $t->date('fecha_inicio'); $t->date('fecha_fin');
+            $t->bigIncrements('id_periodo');
+            $t->date('fecha_inicio');
+            $t->date('fecha_fin');
         });
         Schema::create('aula', static function (Blueprint $t) {
-            $t->bigIncrements('id_aula'); $t->unsignedSmallInteger('capacidad'); $t->string('estado');
+            $t->bigIncrements('id_aula');
+            $t->unsignedSmallInteger('capacidad');
+            $t->string('estado');
         });
         Schema::create('seccion', static function (Blueprint $t) {
-            $t->bigIncrements('id_seccion'); $t->unsignedBigInteger('periodo_id');
+            $t->bigIncrements('id_seccion');
+            $t->unsignedBigInteger('periodo_id');
             $t->unsignedBigInteger('docente_id');
-            $t->string('estado'); $t->unsignedSmallInteger('cupo_maximo');
+            $t->string('estado');
+            $t->unsignedSmallInteger('cupo_maximo');
         });
         Schema::create('horario', static function (Blueprint $t) {
-            $t->bigIncrements('id_horario'); $t->unsignedBigInteger('seccion_id');
-            $t->unsignedBigInteger('aula_id'); $t->unsignedTinyInteger('dia_semana');
-            $t->time('hora_inicio'); $t->time('hora_fin'); $t->string('estado');
+            $t->bigIncrements('id_horario');
+            $t->unsignedBigInteger('seccion_id');
+            $t->unsignedBigInteger('aula_id');
+            $t->unsignedTinyInteger('dia_semana');
+            $t->time('hora_inicio');
+            $t->time('hora_fin');
+            $t->string('estado');
         });
         DB::table('periodo')->insert(['id_periodo' => 1, 'fecha_inicio' => '2026-08-01', 'fecha_fin' => '2026-12-18']);
         DB::table('aula')->insert(['id_aula' => 1, 'capacidad' => 35, 'estado' => 'activo']);
-        DB::table('seccion')->insert(['id_seccion' => 1, 'periodo_id' => 1, 'docente_id' => 1, 'estado'=>'abierta', 'cupo_maximo'=>25]);
+        DB::table('seccion')->insert(['id_seccion' => 1, 'periodo_id' => 1, 'docente_id' => 1, 'estado' => 'abierta', 'cupo_maximo' => 25]);
     }
 
     private function horario(string $inicio, string $fin): void
@@ -74,11 +84,19 @@ class ReglasFormularioLabTest extends TestCase
     private function rulesFor(string $module): array
     {
         $request = new class extends ModuleRequest {
-            protected function action(): string { return 'create'; }
+            protected function action(): string
+            {
+                return 'create';
+            }
         };
-        $request->setRouteResolver(fn () => new class($module) {
-            public function __construct(private string $module) {}
-            public function parameter(string $key): ?string { return $key === 'module' ? $this->module : null; }
+        $request->setRouteResolver(fn () => new class ($module) {
+            public function __construct(private string $module)
+            {
+            }
+            public function parameter(string $key): ?string
+            {
+                return $key === 'module' ? $this->module : null;
+            }
         });
         return $request->rules();
     }

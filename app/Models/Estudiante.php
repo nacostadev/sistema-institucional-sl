@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use App\Models\Concerns\EsSubtipoDePersona;
 use Illuminate\Database\Eloquent\Model;
 
@@ -15,7 +16,7 @@ class Estudiante extends Model
     protected $fillable = ['usuario_id', 'id_persona', 'codigo_estudiante', 'fecha_ingreso', 'estado'];
     protected $attributes = ['tipo_persona' => Persona::ESTUDIANTE];
 
-    public function matriculas()
+    public function matriculas(): HasMany
     {
         return $this->hasMany(Matricula::class, 'estudiante_id', 'id_persona');
     }

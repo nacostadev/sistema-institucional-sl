@@ -23,7 +23,7 @@ class BoletaElectronicaService
             return $this->registrar($pago, false);
         }
 
-        $concepto = $pago->cargo?->display_label ?? 'Matrícula '.$pago->matricula->display_label;
+        $concepto = $pago->cargo?->display_label ?? 'Matrícula ' . $pago->matricula->display_label;
         try {
             Mail::to($correo)->send(new BoletaPagoMail($pago, $persona->nombre_completo, $concepto));
         } catch (Throwable $error) {

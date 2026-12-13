@@ -17,8 +17,10 @@ class PermisosYAccesoTest extends TestCase
         parent::setUp();
 
         // Tablas efímeras en SQLite :memory:, nunca sobre MariaDB operativa.
-        foreach (['nota', 'evaluacion', 'matricula', 'seccion', 'estudiante', 'docente',
-                  'usuario_rol', 'rol', 'usuario', 'persona'] as $name) {
+        foreach (
+            ['nota', 'evaluacion', 'matricula', 'seccion', 'estudiante', 'docente',
+                  'usuario_rol', 'rol', 'usuario', 'persona'] as $name
+        ) {
             Schema::dropIfExists($name);
         }
         Schema::create('persona', function (Blueprint $t): void {
@@ -90,7 +92,7 @@ class PermisosYAccesoTest extends TestCase
                 'id_persona' => $userId, 'tipo_persona' => $roleId === 3 ? 'ESTUDIANTE' : 'EMPLEADO', 'estado' => 'activo',
             ]);
             DB::table('usuario')->insert([
-                'id_usuario' => $userId, 'persona_id' => $userId, 'nombre_usuario' => 'demo'.$userId,
+                'id_usuario' => $userId, 'persona_id' => $userId, 'nombre_usuario' => 'demo' . $userId,
                 'password' => 'dummy-password-hash', 'estado' => 'activo',
             ]);
             DB::table('usuario_rol')->insert([
@@ -98,31 +100,31 @@ class PermisosYAccesoTest extends TestCase
             ]);
         }
         DB::table('docente')->insert([
-            ['id_persona'=>2],['id_persona'=>3],
+            ['id_persona' => 2],['id_persona' => 3],
         ]);
         DB::table('estudiante')->insert([
-            ['id_persona'=>4],['id_persona'=>5],
+            ['id_persona' => 4],['id_persona' => 5],
         ]);
         DB::table('seccion')->insert([
-            ['id_seccion'=>1,'docente_id'=>2],['id_seccion'=>2,'docente_id'=>3],
+            ['id_seccion' => 1,'docente_id' => 2],['id_seccion' => 2,'docente_id' => 3],
         ]);
         DB::table('matricula')->insert([
-            ['id_matricula'=>1,'seccion_id'=>1,'estudiante_id'=>4],
-            ['id_matricula'=>2,'seccion_id'=>2,'estudiante_id'=>5],
+            ['id_matricula' => 1,'seccion_id' => 1,'estudiante_id' => 4],
+            ['id_matricula' => 2,'seccion_id' => 2,'estudiante_id' => 5],
         ]);
         DB::table('evaluacion')->insert([
-            ['id_evaluacion'=>1,'seccion_id'=>1],['id_evaluacion'=>2,'seccion_id'=>2],
+            ['id_evaluacion' => 1,'seccion_id' => 1],['id_evaluacion' => 2,'seccion_id' => 2],
         ]);
         DB::table('nota')->insert([
-            ['id_nota'=>1,'evaluacion_id'=>1,'matricula_id'=>1,'seccion_id'=>1,'calificacion'=>16],
-            ['id_nota'=>2,'evaluacion_id'=>2,'matricula_id'=>2,'seccion_id'=>2,'calificacion'=>14],
+            ['id_nota' => 1,'evaluacion_id' => 1,'matricula_id' => 1,'seccion_id' => 1,'calificacion' => 16],
+            ['id_nota' => 2,'evaluacion_id' => 2,'matricula_id' => 2,'seccion_id' => 2,'calificacion' => 14],
         ]);
     }
 
     public function test_usuario_desactivado_pierde_sesion(): void
     {
         $this->actingAs(User::findOrFail(1));
-        DB::table('usuario')->where('id_usuario', 1)->update(['estado'=>'inactivo']);
+        DB::table('usuario')->where('id_usuario', 1)->update(['estado' => 'inactivo']);
         $this->get('/modulos/roles')->assertRedirect(route('login'));
         $this->assertGuest();
     }
@@ -130,7 +132,7 @@ class PermisosYAccesoTest extends TestCase
     public function test_rol_desactivado_pierde_sesion(): void
     {
         $this->actingAs(User::findOrFail(1));
-        DB::table('rol')->where('id_rol', 1)->update(['estado'=>'inactivo']);
+        DB::table('rol')->where('id_rol', 1)->update(['estado' => 'inactivo']);
         $this->get('/modulos/roles')->assertRedirect(route('login'));
         $this->assertGuest();
     }
@@ -138,7 +140,7 @@ class PermisosYAccesoTest extends TestCase
     public function test_rol_inactivo_no_otorga_permisos(): void
     {
         $user = User::findOrFail(1);
-        DB::table('rol')->where('id_rol', 1)->update(['estado'=>'inactivo']);
+        DB::table('rol')->where('id_rol', 1)->update(['estado' => 'inactivo']);
         $user->unsetRelation('roles');
         $this->assertFalse(app(AutorizacionAcademicaService::class)->can($user, 'roles', 'view'));
     }
@@ -168,7 +170,7 @@ class PermisosYAccesoTest extends TestCase
     public function test_servidor_rechaza_crear_docente_con_usuario_alumno(): void
     {
         $this->actingAs(User::findOrFail(1));
-        $this->post('/modulos/docentes', ['usuario_id'=>4,'especialidad'=>'Prueba', 'estado'=>'activo'])
+        $this->post('/modulos/docentes', ['usuario_id' => 4,'especialidad' => 'Prueba', 'estado' => 'activo'])
             ->assertSessionHasErrors('usuario_id');
         $this->assertSame(2, DB::table('docente')->count());
     }
@@ -176,7 +178,7 @@ class PermisosYAccesoTest extends TestCase
     public function test_servidor_rechaza_crear_estudiante_con_usuario_docente(): void
     {
         $this->actingAs(User::findOrFail(1));
-        $this->post('/modulos/estudiantes', ['usuario_id'=>2,'codigo_estudiante'=>'PRUEBA-1', 'estado'=>'activo'])
+        $this->post('/modulos/estudiantes', ['usuario_id' => 2,'codigo_estudiante' => 'PRUEBA-1', 'estado' => 'activo'])
             ->assertSessionHasErrors('usuario_id');
         $this->assertSame(2, DB::table('estudiante')->count());
     }
@@ -185,7 +187,7 @@ class PermisosYAccesoTest extends TestCase
     {
         $this->actingAs(User::findOrFail(2));
         $this->put('/modulos/notas/2', [
-            'evaluacion_id'=>2,'matricula_id'=>2,'calificacion'=>20,
+            'evaluacion_id' => 2,'matricula_id' => 2,'calificacion' => 20,
         ])->assertForbidden();
         $this->assertEquals(14, DB::table('nota')->where('id_nota', 2)->value('calificacion'));
     }
@@ -194,7 +196,7 @@ class PermisosYAccesoTest extends TestCase
     {
         $this->actingAs(User::findOrFail(4));
         $this->put('/modulos/notas/2', [
-            'evaluacion_id'=>2,'matricula_id'=>2,'calificacion'=>20,
+            'evaluacion_id' => 2,'matricula_id' => 2,'calificacion' => 20,
         ])->assertForbidden();
     }
 

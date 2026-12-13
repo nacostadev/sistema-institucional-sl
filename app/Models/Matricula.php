@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Model;
 
 class Matricula extends Model
@@ -36,24 +38,24 @@ class Matricula extends Model
             'precio_aplicado' => 'decimal:2',
         ];
     }
-    public function estudiante()
+    public function estudiante(): BelongsTo
     {
         return $this->belongsTo(Estudiante::class, 'estudiante_id', 'id_persona');
     }
-    public function seccion()
+    public function seccion(): BelongsTo
     {
         return $this->belongsTo(Seccion::class, 'seccion_id', 'id_seccion');
     }
-    public function notas()
+    public function notas(): HasMany
     {
         return $this->hasMany(Nota::class, 'matricula_id', 'id_matricula');
     }
-    public function pagos()
+    public function pagos(): HasMany
     {
         return $this->hasMany(Pago::class, 'matricula_id', 'id_matricula');
     }
 
-    public function registradoPor()
+    public function registradoPor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'registrado_por', 'id_usuario');
     }

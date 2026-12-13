@@ -1,0 +1,522 @@
+Note: Using configuration file D:\Temp\Universidad\2026-II\RISK\PROYECTO-G5\sistemaInstitucional_v2\sistema-institucionalSL\sistema-institucionalSL\phpstan.neon.
+Instructions for interpreting errors
+---------
+
+Each error has an associated identifier, like `argument.type`
+or `return.missing`.
+
+Each error identifier has documentation at URL https://phpstan.org/error-identifiers/<identifier>
+This page contains code example, explanation why is this an error
+and instruction how to fix it.
+Before fixing the error, fetch the documentation page for its identifier.
+
+The error usually indicates a real bug or incorrect type in the code. Fix the underlying cause, do not just make the error go away.
+Do not add `@phpstan-ignore` comments, `@phpstan-ignore-next-line` comments, or baseline entries to suppress the error.
+Do not use assert() or inline @var PHPDoc tag to override PHPStan's inferred type.
+Do not add type casts just to silence errors.
+Do not widen parameter or return types just to make the error go away.
+ ------ ------------------------------------------------------------------------------------------------------------ 
+  Line   app\Http\Controllers\AuthController.php                                                                     
+ ------ ------------------------------------------------------------------------------------------------------------ 
+  105    Parameter #1 $callback of method                                                                            
+         Illuminate\Support\Collection<int,Illuminate\Database\Eloquent\Model>::filter() expects                     
+         (callable(Illuminate\Database\Eloquent\Model, int): bool)|null, Closure(App\Models\User): bool given.       
+         🪪  argument.type                                                                                           
+  112    Method App\Http\Controllers\AuthController::cuentaPorCredenciales() should return App\Models\User|null but  
+         returns Illuminate\Database\Eloquent\Model|null.                                                            
+         🪪  return.type                                                                                             
+ ------ ------------------------------------------------------------------------------------------------------------ 
+
+ ------ --------------------------------------------------------------------------------------------------- 
+  Line   app\Http\Controllers\DashboardController.php                                                       
+ ------ --------------------------------------------------------------------------------------------------- 
+  19     Using nullsafe property access "?->nombre_rol" on left side of ?? is unnecessary. Use -> instead.  
+         🪪  nullsafe.neverNull                                                                             
+  25     Relation 'matriculas' is not found in App\Models\Estudiante model.                                 
+         🪪  larastan.relationExistence                                                                     
+  42     Access to an undefined property Illuminate\Database\Eloquent\Model::$nombre_completo.              
+         🪪  property.notFound                                                                              
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property              
+  66     Access to an undefined property Illuminate\Database\Eloquent\Model::$nombre_completo.              
+         🪪  property.notFound                                                                              
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property              
+ ------ --------------------------------------------------------------------------------------------------- 
+
+ ------ --------------------------------------------------------------------------------------------------- 
+  Line   app\Http\Controllers\ModuleController.php                                                          
+ ------ --------------------------------------------------------------------------------------------------- 
+  66     Using nullsafe property access "?->nombre_rol" on left side of ?? is unnecessary. Use -> instead.  
+         🪪  nullsafe.neverNull                                                                             
+ ------ --------------------------------------------------------------------------------------------------- 
+
+ ------ --------------------------------------------------------------------------------------- 
+  Line   app\Http\Controllers\VerificacionCodigoController.php                                  
+ ------ --------------------------------------------------------------------------------------- 
+  23     Access to an undefined property App\Models\User::$correo.                              
+         🪪  property.notFound                                                                  
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property  
+ ------ --------------------------------------------------------------------------------------- 
+
+ ------ --------------------------------------------------------------------------------------- 
+  Line   app\Mail\BoletaPagoMail.php                                                            
+ ------ --------------------------------------------------------------------------------------- 
+  25     Access to an undefined property App\Models\Pago::$numero_comprobante.                  
+         🪪  property.notFound                                                                  
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property  
+  25     Access to an undefined property App\Models\Pago::$serie_comprobante.                   
+         🪪  property.notFound                                                                  
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property  
+ ------ --------------------------------------------------------------------------------------- 
+
+ ------ --------------------------------------------------------------------------------------- 
+  Line   app\Models\CargoAdicional.php                                                          
+ ------ --------------------------------------------------------------------------------------- 
+  28     Access to an undefined property App\Models\CargoAdicional::$monto_aplicado.            
+         🪪  property.notFound                                                                  
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property  
+  28     Access to an undefined property App\Models\CargoAdicional::$referencia_interna.        
+         🪪  property.notFound                                                                  
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property  
+ ------ --------------------------------------------------------------------------------------- 
+
+ ------ -------------------------------------------------------------------------------------------------------- 
+  Line   app\Models\Concerns\EsSubtipoDePersona.php                                                              
+ ------ -------------------------------------------------------------------------------------------------------- 
+  60     Using nullsafe property access "?->nombre_completo" on left side of ?? is unnecessary. Use -> instead.  
+         🪪  nullsafe.neverNull                                                                                  
+ ------ -------------------------------------------------------------------------------------------------------- 
+
+ ------ --------------------------------------------------------------------------------------- 
+  Line   app\Models\Concerns\EsSubtipoDePersona.php (in context of class App\Models\Docente)    
+ ------ --------------------------------------------------------------------------------------- 
+  41     Access to an undefined property Illuminate\Database\Eloquent\Model::$id_usuario.       
+         🪪  property.notFound                                                                  
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property  
+  60     Access to an undefined property Illuminate\Database\Eloquent\Model::$nombre_completo.  
+         🪪  property.notFound                                                                  
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property  
+ ------ --------------------------------------------------------------------------------------- 
+
+ ------ --------------------------------------------------------------------------------------- 
+  Line   app\Models\Concerns\EsSubtipoDePersona.php (in context of class App\Models\Empleado)   
+ ------ --------------------------------------------------------------------------------------- 
+  41     Access to an undefined property Illuminate\Database\Eloquent\Model::$id_usuario.       
+         🪪  property.notFound                                                                  
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property  
+  60     Access to an undefined property Illuminate\Database\Eloquent\Model::$nombre_completo.  
+         🪪  property.notFound                                                                  
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property  
+ ------ --------------------------------------------------------------------------------------- 
+
+ ------ ---------------------------------------------------------------------------------------- 
+  Line   app\Models\Concerns\EsSubtipoDePersona.php (in context of class App\Models\Estudiante)  
+ ------ ---------------------------------------------------------------------------------------- 
+  41     Access to an undefined property Illuminate\Database\Eloquent\Model::$id_usuario.        
+         🪪  property.notFound                                                                   
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property   
+  60     Access to an undefined property Illuminate\Database\Eloquent\Model::$nombre_completo.   
+         🪪  property.notFound                                                                   
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property   
+ ------ ---------------------------------------------------------------------------------------- 
+
+ ------ --------------------------------------------------------------------------------------- 
+  Line   app\Models\Costo.php                                                                   
+ ------ --------------------------------------------------------------------------------------- 
+  19     Access to an undefined property App\Models\Costo::$monto.                              
+         🪪  property.notFound                                                                  
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property  
+  19     Access to an undefined property App\Models\Costo::$nombre_concepto.                    
+         🪪  property.notFound                                                                  
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property  
+ ------ --------------------------------------------------------------------------------------- 
+
+ ------ --------------------------------------------------------------------------------------- 
+  Line   app\Models\Docente.php                                                                 
+ ------ --------------------------------------------------------------------------------------- 
+  22     Access to an undefined property App\Models\Docente::$id_persona.                       
+         🪪  property.notFound                                                                  
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property  
+ ------ --------------------------------------------------------------------------------------- 
+
+ ------ --------------------------------------------------------------------------------------- 
+  Line   app\Models\Empleado.php                                                                
+ ------ --------------------------------------------------------------------------------------- 
+  59     Access to an undefined property Illuminate\Database\Eloquent\Model::$es_docente.       
+         🪪  property.notFound                                                                  
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property  
+ ------ --------------------------------------------------------------------------------------- 
+
+ ------ --------------------------------------------------------------------------------------- 
+  Line   app\Models\Matricula.php                                                               
+ ------ --------------------------------------------------------------------------------------- 
+  27     Access to an undefined property App\Models\Matricula::$estudiante.                     
+         🪪  property.notFound                                                                  
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property  
+  28     Access to an undefined property App\Models\Matricula::$seccion.                        
+         🪪  property.notFound                                                                  
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property  
+ ------ --------------------------------------------------------------------------------------- 
+
+ ------ --------------------------------------------------------------------------------------- 
+  Line   app\Models\Pago.php                                                                    
+ ------ --------------------------------------------------------------------------------------- 
+  20     Access to an undefined property App\Models\Pago::$estado.                              
+         🪪  property.notFound                                                                  
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property  
+  37     Access to an undefined property App\Models\Pago::$motivo_anulacion.                    
+         🪪  property.notFound                                                                  
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property  
+ ------ --------------------------------------------------------------------------------------- 
+
+ ------ --------------------------------------------------------------------------------------- 
+  Line   app\Models\Rol.php                                                                     
+ ------ --------------------------------------------------------------------------------------- 
+  16     Access to an undefined property App\Models\Rol::$codigo.                               
+         🪪  property.notFound                                                                  
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property  
+  21     Access to an undefined property App\Models\Rol::$codigo.                               
+         🪪  property.notFound                                                                  
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property  
+  21     Access to an undefined property App\Models\Rol::$descripcion.                          
+         🪪  property.notFound                                                                  
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property  
+ ------ --------------------------------------------------------------------------------------- 
+
+ ------ ----------------------------------------------------------------------------------------------- 
+  Line   app\Models\Seccion.php                                                                         
+ ------ ----------------------------------------------------------------------------------------------- 
+  17     Access to an undefined property App\Models\Seccion::$nombre.                                   
+         🪪  property.notFound                                                                          
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property          
+  17     Using nullsafe property access "?->nombre" on left side of ?? is unnecessary. Use -> instead.  
+         🪪  nullsafe.neverNull                                                                         
+ ------ ----------------------------------------------------------------------------------------------- 
+
+ ------ --------------------------------------------------------------------------------------- 
+  Line   app\Models\SesionClase.php                                                             
+ ------ --------------------------------------------------------------------------------------- 
+  23     Access to an undefined property App\Models\SesionClase::$tema.                         
+         🪪  property.notFound                                                                  
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property  
+ ------ --------------------------------------------------------------------------------------- 
+
+ ------ ----------------------------------------------------------------------------------------- 
+  Line   app\Models\User.php                                                                      
+ ------ ----------------------------------------------------------------------------------------- 
+  117    Method App\Models\User::getRolAttribute() should return App\Models\Rol|null but returns  
+         Illuminate\Database\Eloquent\Model|null.                                                 
+         🪪  return.type                                                                          
+  123    Call to an undefined method                                                              
+         Illuminate\Database\Eloquent\Builder<Illuminate\Database\Eloquent\Model>::conCorreo().   
+         🪪  method.notFound                                                                      
+  152    Access to an undefined property App\Models\User::$correo.                                
+         🪪  property.notFound                                                                    
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property    
+ ------ ----------------------------------------------------------------------------------------- 
+
+ ------ ----------------------------------------------------------------------------------------------- 
+  Line   app\Services\AutorizacionAcademicaService.php                                                  
+ ------ ----------------------------------------------------------------------------------------------- 
+  25     Access to an undefined property App\Models\Rol::$codigo.                                       
+         🪪  property.notFound                                                                          
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property          
+  25     Using nullsafe property access "?->codigo" on left side of ?? is unnecessary. Use -> instead.  
+         🪪  nullsafe.neverNull                                                                         
+  114    Relation 'seccion' is not found in App\Models\Evaluacion model.                                
+         🪪  larastan.relationExistence                                                                 
+  117    Relation 'seccion' is not found in App\Models\SesionClase model.                               
+         🪪  larastan.relationExistence                                                                 
+ ------ ----------------------------------------------------------------------------------------------- 
+
+ ------ ------------------------------------------------------------------------------------------------------ 
+  Line   app\Services\BoletaElectronicaService.php                                                             
+ ------ ------------------------------------------------------------------------------------------------------ 
+  15     Relation 'cargo' is not found in App\Models\Pago model.                                               
+         🪪  larastan.relationExistence                                                                        
+  15     Relation 'matricula' is not found in App\Models\Pago model.                                           
+         🪪  larastan.relationExistence                                                                        
+  16     Access to an undefined property App\Models\Pago::$boleta_envio_estado.                                
+         🪪  property.notFound                                                                                 
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property                 
+  16     Access to an undefined property App\Models\Pago::$estado.                                             
+         🪪  property.notFound                                                                                 
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property                 
+  20     Access to an undefined property App\Models\Pago::$matricula.                                          
+         🪪  property.notFound                                                                                 
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property                 
+  26     Using nullsafe property access "?->display_label" on left side of ?? is unnecessary. Use -> instead.  
+         🪪  nullsafe.neverNull                                                                                
+  43     Access to an undefined property App\Models\Pago::$boleta_envio_intentos.                              
+         🪪  property.notFound                                                                                 
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property                 
+ ------ ------------------------------------------------------------------------------------------------------ 
+
+ ------ --------------------------------------------------------------------------------------- 
+  Line   app\Services\CodigoAccesoService.php                                                   
+ ------ --------------------------------------------------------------------------------------- 
+  31     Access to an undefined property App\Models\User::$correo.                              
+         🪪  property.notFound                                                                  
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property  
+  31     Access to an undefined property Illuminate\Database\Eloquent\Model::$nombre_completo.  
+         🪪  property.notFound                                                                  
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property  
+  70     Cannot call method isFuture() on string.                                               
+         🪪  method.nonObject                                                                   
+ ------ --------------------------------------------------------------------------------------- 
+
+ ------ ------------------------------------------------------------------------------------------------------- 
+  Line   app\Services\FlujoPagosService.php                                                                     
+ ------ ------------------------------------------------------------------------------------------------------- 
+  26     Access to an undefined property Illuminate\Database\Eloquent\Model::$estado.                           
+         🪪  property.notFound                                                                                  
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property                  
+  57     Access to an undefined property App\Models\Pago::$matricula_id.                                        
+         🪪  property.notFound                                                                                  
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property                  
+  58     Access to an undefined property App\Models\Pago::$cargo_id.                                            
+         🪪  property.notFound                                                                                  
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property                  
+  61     Access to an undefined property App\Models\Pago::$estado.                                              
+         🪪  property.notFound                                                                                  
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property                  
+  61     Access to an undefined property App\Models\Pago::$matricula_id.                                        
+         🪪  property.notFound                                                                                  
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property                  
+  62     Access to an undefined property App\Models\Pago::$cargo_id.                                            
+         🪪  property.notFound                                                                                  
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property                  
+  66     Access to an undefined property App\Models\Pago::$monto.                                               
+         🪪  property.notFound                                                                                  
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property                  
+  87     Access to an undefined property App\Models\Pago::$matricula_id.                                        
+         🪪  property.notFound                                                                                  
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property                  
+  88     Access to an undefined property App\Models\Pago::$cargo_id.                                            
+         🪪  property.notFound                                                                                  
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property                  
+  91     Access to an undefined property App\Models\Pago::$estado.                                              
+         🪪  property.notFound                                                                                  
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property                  
+  92     Access to an undefined property App\Models\Pago::$matricula_id.                                        
+         🪪  property.notFound                                                                                  
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property                  
+  93     Access to an undefined property App\Models\Pago::$cargo_id.                                            
+         🪪  property.notFound                                                                                  
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property                  
+  93     Access to an undefined property App\Models\Pago::$cargo_id.                                            
+         🪪  property.notFound                                                                                  
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property                  
+  109    Access to an undefined property App\Models\CargoAdicional::$estudiante_id.                             
+         🪪  property.notFound                                                                                  
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property                  
+  109    Access to an undefined property App\Models\Matricula::$estudiante_id.                                  
+         🪪  property.notFound                                                                                  
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property                  
+  112    Access to an undefined property App\Models\CargoAdicional::$estado.                                    
+         🪪  property.notFound                                                                                  
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property                  
+  120    Access to an undefined property App\Models\Matricula::$estado.                                         
+         🪪  property.notFound                                                                                  
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property                  
+  128    Access to an undefined property App\Models\CargoAdicional::$monto_aplicado.                            
+         🪪  property.notFound                                                                                  
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property                  
+  128    Access to an undefined property App\Models\Matricula::$precio_aplicado.                                
+         🪪  property.notFound                                                                                  
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property                  
+  128    Using nullsafe property access "?->monto_aplicado" on left side of ?? is unnecessary. Use -> instead.  
+         🪪  nullsafe.neverNull                                                                                 
+ ------ ------------------------------------------------------------------------------------------------------- 
+
+ ------ ----------------------------------------------------------------------------------------------------- 
+  Line   app\Services\ReglasAcademicasService.php                                                             
+ ------ ----------------------------------------------------------------------------------------------------- 
+  62     Access to an undefined property Illuminate\Database\Eloquent\Model::$persona_id.                     
+         🪪  property.notFound                                                                                
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property                
+  99     Access to an undefined property App\Models\Docente::$estado.                                         
+         🪪  property.notFound                                                                                
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property                
+  103    Access to an undefined property App\Models\Curso::$estado.                                           
+         🪪  property.notFound                                                                                
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property                
+  110    Access to an undefined property App\Models\Periodo::$estado.                                         
+         🪪  property.notFound                                                                                
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property                
+  110    Access to an undefined property Illuminate\Database\Eloquent\Model::$estado.                         
+         🪪  property.notFound                                                                                
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property                
+  126    Access to an undefined property Illuminate\Database\Eloquent\Model::$curso_id.                       
+         🪪  property.notFound                                                                                
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property                
+  129    Access to an undefined property Illuminate\Database\Eloquent\Model::$periodo_id.                     
+         🪪  property.notFound                                                                                
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property                
+  143    Access to an undefined property Illuminate\Database\Eloquent\Model::$seccion_id.                     
+         🪪  property.notFound                                                                                
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property                
+  144    Access to an undefined property Illuminate\Database\Eloquent\Model::$estudiante_id.                  
+         🪪  property.notFound                                                                                
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property                
+  146    Access to an undefined property Illuminate\Database\Eloquent\Model::$estado.                         
+         🪪  property.notFound                                                                                
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property                
+  146    Using nullsafe property access "?->estado" on left side of ?? is unnecessary. Use -> instead.        
+         🪪  nullsafe.neverNull                                                                               
+  148    Access to an undefined property Illuminate\Database\Eloquent\Model::$estado.                         
+         🪪  property.notFound                                                                                
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property                
+  151    Access to an undefined property Illuminate\Database\Eloquent\Model::$estudiante_id.                  
+         🪪  property.notFound                                                                                
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property                
+  154    Access to an undefined property Illuminate\Database\Eloquent\Model::$seccion_id.                     
+         🪪  property.notFound                                                                                
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property                
+  157    Access to an undefined property Illuminate\Database\Eloquent\Model::$precio_aplicado.                
+         🪪  property.notFound                                                                                
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property                
+  161    Access to an undefined property App\Models\Seccion::$estado.                                         
+         🪪  property.notFound                                                                                
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property                
+  176    Access to an undefined property App\Models\Seccion::$cupo_maximo.                                    
+         🪪  property.notFound                                                                                
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property                
+  184    Access to an undefined property App\Models\Seccion::$curso.                                          
+         🪪  property.notFound                                                                                
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property                
+  296    Access to an undefined property Illuminate\Database\Eloquent\Model::$estado.                         
+         🪪  property.notFound                                                                                
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property                
+  296    Using nullsafe property access "?->estado" on left side of ?? is unnecessary. Use -> instead.        
+         🪪  nullsafe.neverNull                                                                               
+  301    Access to an undefined property App\Models\Aula|Illuminate\Database\Eloquent\Collection<int,         
+         App\Models\Aula>::$estado.                                                                           
+         🪪  property.notFound                                                                                
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property                
+  304    Access to an undefined property App\Models\Aula|Illuminate\Database\Eloquent\Collection<int,         
+         App\Models\Aula>::$capacidad.                                                                        
+         🪪  property.notFound                                                                                
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property                
+  304    Access to an undefined property App\Models\Seccion|Illuminate\Database\Eloquent\Collection<int,      
+         App\Models\Seccion>::$cupo_maximo.                                                                   
+         🪪  property.notFound                                                                                
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property                
+  307    Access to an undefined property App\Models\Seccion|Illuminate\Database\Eloquent\Collection<int,      
+         App\Models\Seccion>::$estado.                                                                        
+         🪪  property.notFound                                                                                
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property                
+  311    Access to an undefined property App\Models\Seccion|Illuminate\Database\Eloquent\Collection<int,      
+         App\Models\Seccion>::$periodo_id.                                                                    
+         🪪  property.notFound                                                                                
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property                
+  313    Access to an undefined property App\Models\Periodo|Illuminate\Database\Eloquent\Collection<int,      
+         App\Models\Periodo>::$fecha_fin.                                                                     
+         🪪  property.notFound                                                                                
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property                
+  314    Access to an undefined property App\Models\Periodo|Illuminate\Database\Eloquent\Collection<int,      
+         App\Models\Periodo>::$fecha_inicio.                                                                  
+         🪪  property.notFound                                                                                
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property                
+  327    Relation 'seccion' is not found in App\Models\Horario model.                                         
+         🪪  larastan.relationExistence                                                                       
+  336    Relation 'seccion' is not found in App\Models\Horario model.                                         
+         🪪  larastan.relationExistence                                                                       
+  338    Access to an undefined property App\Models\Seccion|Illuminate\Database\Eloquent\Collection<int,      
+         App\Models\Seccion>::$docente_id.                                                                    
+         🪪  property.notFound                                                                                
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property                
+  350    Access to an undefined property App\Models\Seccion|Illuminate\Database\Eloquent\Collection<int,      
+         App\Models\Seccion>::$periodo_id.                                                                    
+         🪪  property.notFound                                                                                
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property                
+  352    Access to an undefined property App\Models\Periodo|Illuminate\Database\Eloquent\Collection<int,      
+         App\Models\Periodo>::$fecha_fin.                                                                     
+         🪪  property.notFound                                                                                
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property                
+  352    Access to an undefined property App\Models\Periodo|Illuminate\Database\Eloquent\Collection<int,      
+         App\Models\Periodo>::$fecha_inicio.                                                                  
+         🪪  property.notFound                                                                                
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property                
+  355    Access to an undefined property Illuminate\Database\Eloquent\Model::$seccion_id.                     
+         🪪  property.notFound                                                                                
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property                
+  378    Access to an undefined property App\Models\Evaluacion|Illuminate\Database\Eloquent\Collection<int,   
+         App\Models\Evaluacion>::$seccion_id.                                                                 
+         🪪  property.notFound                                                                                
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property                
+  378    Access to an undefined property App\Models\Matricula|Illuminate\Database\Eloquent\Collection<int,    
+         App\Models\Matricula>::$seccion_id.                                                                  
+         🪪  property.notFound                                                                                
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property                
+  381    Access to an undefined property App\Models\Evaluacion|Illuminate\Database\Eloquent\Collection<int,   
+         App\Models\Evaluacion>::$estado.                                                                     
+         🪪  property.notFound                                                                                
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property                
+  381    Access to an undefined property App\Models\Matricula|Illuminate\Database\Eloquent\Collection<int,    
+         App\Models\Matricula>::$estado.                                                                      
+         🪪  property.notFound                                                                                
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property                
+  402    Access to an undefined property App\Models\Seccion|Illuminate\Database\Eloquent\Collection<int,      
+         App\Models\Seccion>::$periodo_id.                                                                    
+         🪪  property.notFound                                                                                
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property                
+  404    Access to an undefined property App\Models\Periodo|Illuminate\Database\Eloquent\Collection<int,      
+         App\Models\Periodo>::$fecha_fin.                                                                     
+         🪪  property.notFound                                                                                
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property                
+  404    Access to an undefined property App\Models\Periodo|Illuminate\Database\Eloquent\Collection<int,      
+         App\Models\Periodo>::$fecha_inicio.                                                                  
+         🪪  property.notFound                                                                                
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property                
+  407    Access to an undefined property Illuminate\Database\Eloquent\Model::$seccion_id.                     
+         🪪  property.notFound                                                                                
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property                
+  418    Access to an undefined property App\Models\Matricula|Illuminate\Database\Eloquent\Collection<int,    
+         App\Models\Matricula>::$seccion_id.                                                                  
+         🪪  property.notFound                                                                                
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property                
+  418    Access to an undefined property App\Models\SesionClase|Illuminate\Database\Eloquent\Collection<int,  
+         App\Models\SesionClase>::$seccion_id.                                                                
+         🪪  property.notFound                                                                                
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property                
+  421    Access to an undefined property App\Models\Matricula|Illuminate\Database\Eloquent\Collection<int,    
+         App\Models\Matricula>::$estado.                                                                      
+         🪪  property.notFound                                                                                
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property                
+  445    Access to an undefined property App\Models\Estudiante::$estado.                                      
+         🪪  property.notFound                                                                                
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property                
+  452    Access to an undefined property App\Models\Costo|Illuminate\Database\Eloquent\Collection<int,        
+         App\Models\Costo>::$estado.                                                                          
+         🪪  property.notFound                                                                                
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property                
+  456    Access to an undefined property Illuminate\Database\Eloquent\Model::$estado.                         
+         🪪  property.notFound                                                                                
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property                
+  456    Using nullsafe property access "?->estado" on left side of ?? is unnecessary. Use -> instead.        
+         🪪  nullsafe.neverNull                                                                               
+  457    Access to an undefined property Illuminate\Database\Eloquent\Model::$estado.                         
+         🪪  property.notFound                                                                                
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property                
+  468    Access to an undefined property Illuminate\Database\Eloquent\Model::$costo_id.                       
+         🪪  property.notFound                                                                                
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property                
+  468    Access to an undefined property Illuminate\Database\Eloquent\Model::$estudiante_id.                  
+         🪪  property.notFound                                                                                
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property                
+  468    Access to an undefined property Illuminate\Database\Eloquent\Model::$fecha_cargo.                    
+         🪪  property.notFound                                                                                
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property                
+  468    Access to an undefined property Illuminate\Database\Eloquent\Model::$monto_aplicado.                 
+         🪪  property.notFound                                                                                
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property                
+  468    Access to an undefined property Illuminate\Database\Eloquent\Model::$periodo_id.                     
+         🪪  property.notFound                                                                                
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property                
+  468    Access to an undefined property Illuminate\Database\Eloquent\Model::$referencia_interna.             
+         🪪  property.notFound                                                                                
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-undefined-property                
+ ------ ----------------------------------------------------------------------------------------------------- 
+
+ [ERROR] Found 126 errors                                                                                              
+

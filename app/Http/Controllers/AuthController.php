@@ -10,7 +10,10 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\MessageBag;
+use Illuminate\Support\ViewErrorBag;
 use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpFoundation\Response;
 
 class AuthController extends Controller
 {
@@ -37,13 +40,19 @@ class AuthController extends Controller
         ]);
 
         $identificador = trim($credentials['usuario']);
-        $throttleKey = hash('sha256', mb_strtolower($identificador)).'|'.$request->ip();
+        $throttleKey = hash('sha256', mb_strtolower($identificador)) . '|' . $request->ip();
         if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
             $audit->security('LOGIN_BLOCKED', null, ['reason' => 'rate_limit']);
             $seconds = RateLimiter::availableIn($throttleKey);
-            throw ValidationException::withMessages([
+
+            // R-15: el bloqueo temporal responde HTTP 429 (Too Many Requests) con Retry-After.
+            $errores = (new ViewErrorBag())->put('default', new MessageBag([
                 'usuario' => "Demasiados intentos. Vuelva a intentarlo en {$seconds} segundos.",
-            ]);
+            ]));
+
+            return response()
+                ->view('auth.login', ['errors' => $errores], Response::HTTP_TOO_MANY_REQUESTS)
+                ->header('Retry-After', (string) $seconds);
         }
 
         $user = $this->cuentaPorCredenciales($identificador, $credentials['clave']);

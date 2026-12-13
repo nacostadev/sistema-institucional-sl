@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Model;
 
 class Costo extends Model
@@ -26,11 +27,11 @@ class Costo extends Model
             'updated_at' => 'datetime',
         ];
     }
-    public function cursos()
+    public function cursos(): HasMany
     {
         return $this->hasMany(Curso::class, 'costo_id', 'id_costo');
     }
-    public function cargos()
+    public function cargos(): HasMany
     {
         return $this->hasMany(CargoAdicional::class, 'costo_id', 'id_costo');
     }

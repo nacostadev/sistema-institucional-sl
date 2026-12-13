@@ -10,7 +10,8 @@ use Illuminate\Queue\SerializesModels;
 
 class RecuperacionCuentaMail extends Mailable
 {
-    use Queueable, SerializesModels;
+    use Queueable;
+    use SerializesModels;
 
     /** @param array<int, array{usuario: string, enlace: string}> $cuentas */
     public function __construct(

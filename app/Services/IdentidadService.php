@@ -21,7 +21,7 @@ class IdentidadService
     /** HMAC de un secreto de un solo uso (código o enlace), ligado a su propósito. */
     public function hashSecreto(string $proposito, string $valor): string
     {
-        return $this->hmac($proposito.'|'.$valor);
+        return $this->hmac($proposito . '|' . $valor);
     }
 
     public function hashDni(string $dni): string

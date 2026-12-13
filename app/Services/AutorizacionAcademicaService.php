@@ -31,7 +31,7 @@ class AutorizacionAcademicaService
             return false;
         }
 
-        $permissions = config('modulos.permissions.'. $this->roleCode($user), []);
+        $permissions = config('modulos.permissions.' . $this->roleCode($user), []);
         $actions = $permissions[$module] ?? $permissions['*'] ?? [];
 
         return in_array($action, $actions, true);

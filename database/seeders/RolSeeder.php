@@ -9,12 +9,14 @@ class RolSeeder extends Seeder
 {
     public function run(): void
     {
-        foreach ([
+        foreach (
+            [
             'ADMIN' => 'Administrador del sistema',
             'COORDINADOR' => 'Coordinación académica',
             'DOCENTE' => 'Personal docente',
             'ALUMNO' => 'Estudiante',
-        ] as $code => $description) {
+            ] as $code => $description
+        ) {
             Rol::updateOrCreate(['codigo' => $code], ['descripcion' => $description, 'estado' => 'activo']);
         }
     }

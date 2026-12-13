@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Model;
 
 class Asistencia extends Model
@@ -11,12 +12,12 @@ class Asistencia extends Model
     public $timestamps = false;
     protected $fillable = ['sesion_id', 'matricula_id', 'estado'];
 
-    public function sesion()
+    public function sesion(): BelongsTo
     {
         return $this->belongsTo(SesionClase::class, 'sesion_id', 'id_sesion');
     }
 
-    public function matricula()
+    public function matricula(): BelongsTo
     {
         return $this->belongsTo(Matricula::class, 'matricula_id', 'id_matricula');
     }

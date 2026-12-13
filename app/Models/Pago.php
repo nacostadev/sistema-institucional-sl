@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use App\Support\RespuestaPasarela;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
@@ -37,10 +38,12 @@ class Pago extends Model
             if ($nuevo === 'anulado' && mb_strlen(trim((string) $pago->motivo_anulacion)) < 10) {
                 self::rechazar('La anulación requiere una justificación de al menos 10 caracteres.');
             }
-            if ($anterior === 'pendiente' && $nuevo === 'pendiente' && array_intersect($modificados, [
+            if (
+                $anterior === 'pendiente' && $nuevo === 'pendiente' && array_intersect($modificados, [
                 'referencia_pago', 'pasarela', 'registrado_por', 'creado_en', 'validado_por', 'validado_en',
                 'motivo_anulacion', ...self::CAMPOS_BOLETA,
-            ])) {
+                ])
+            ) {
                 self::rechazar('No se permite modificar la referencia, el registrador ni los datos de estado de un pago.');
             }
         });
@@ -100,22 +103,22 @@ class Pago extends Model
             : json_encode(RespuestaPasarela::sanitizar($valor), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
     }
 
-    public function matricula()
+    public function matricula(): BelongsTo
     {
         return $this->belongsTo(Matricula::class, 'matricula_id', 'id_matricula');
     }
 
-    public function cargo()
+    public function cargo(): BelongsTo
     {
         return $this->belongsTo(CargoAdicional::class, 'cargo_id', 'id_cargo');
     }
 
-    public function registradoPor()
+    public function registradoPor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'registrado_por', 'id_usuario');
     }
 
-    public function validadoPor()
+    public function validadoPor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'validado_por', 'id_usuario');
     }

@@ -1,6 +1,27 @@
 @extends('layouts.app')
 
 @section('content')
+<style>
+    /* La columna de acciones queda fija a la derecha aunque la tabla tenga scroll horizontal. */
+    .module-table .actions-col { position: sticky; right: 0; z-index: 1; width: 1%; min-width: 9.5rem; background: var(--surface-card, #fff); box-shadow: -8px 0 8px -8px rgba(0, 0, 0, .18); }
+    .module-table thead .actions-col { z-index: 2; background: var(--table-header-bg, #f6f8fb); }
+    @media (max-width: 1440px) { .module-table thead th, .module-table tbody td { padding-left: .8rem; padding-right: .8rem; } }
+    .module-actions { flex-wrap: wrap; max-width: 12.5rem; margin-left: auto; }
+    .module-actions .btn { display: inline-flex; align-items: center; gap: .3rem; white-space: nowrap; }
+    /* Textos largos de relaciones en una sola línea, con el texto completo al pasar el mouse. */
+    .module-table .cell-relation { display: block; max-width: 10.5rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .module-table .cell-nowrap { white-space: nowrap; }
+    .module-actions .action-text { font-size: .78rem; }
+</style>
+<script>
+    // Lleva la vista al primer campo con error y le da el foco.
+    function enfocarPrimerError(contenedor) {
+        const campo = contenedor.querySelector('.is-invalid');
+        if (!campo) return;
+        campo.scrollIntoView({ block: 'center' });
+        campo.focus({ preventScroll: true });
+    }
+</script>
 @if (session('message'))
     <div class="alert alert-success alert-dismissible d-flex align-items-center mb-4" role="status">
         <i class="bx bx-check-circle me-2 fs-5"></i><div>{{ session('message') }}</div>
@@ -17,14 +38,14 @@
     <div class="card-body d-flex flex-wrap align-items-center justify-content-between gap-3">
         <div class="d-flex align-items-center gap-3">
             <span class="module-icon"><i class="bx {{ $definition['icon'] }}"></i></span>
-            <div><strong class="d-block">{{ number_format($rows->total()) }} registros</strong><small class="text-muted">Página {{ $rows->currentPage() }} de {{ max(1, $rows->lastPage()) }}</small></div>
+            <div><strong class="d-block">{{ number_format($rows->total()) }} {{ $rows->total() === 1 ? 'registro' : 'registros' }}</strong><small class="text-muted">Página {{ $rows->currentPage() }} de {{ max(1, $rows->lastPage()) }}</small></div>
         </div>
         <div class="d-flex flex-wrap align-items-center gap-2 ms-auto">
-            @if (($definition['search'] ?? []) !== [])
+            @if (($definition['search'] ?? []) !== [] || ($definition['search_relations'] ?? []) !== [])
                 <form method="GET" action="{{ route('modules.show', $module) }}" class="module-search" role="search">
                     <label class="visually-hidden" for="module-search">Buscar</label>
                     <i class="bx bx-search" aria-hidden="true"></i>
-                    <input id="module-search" type="search" name="buscar" value="{{ request('buscar') }}" placeholder="Buscar en {{ strtolower($title) }}" maxlength="80">
+                    <input id="module-search" type="search" name="buscar" value="{{ request('buscar') }}" placeholder="{{ $definition['search_placeholder'] ?? 'Buscar en '.strtolower($title) }}" maxlength="80">
                     @if(request('buscar'))<a href="{{ route('modules.show', $module) }}" aria-label="Limpiar búsqueda"><i class="bx bx-x"></i></a>@endif
                 </form>
             @endif
@@ -43,10 +64,10 @@
             <thead><tr>
                 <th scope="col">ID</th>
                 @foreach ($definition['fields'] as $field)
-                    @unless($field['hide_table'] ?? false)<th scope="col">{{ $field['label'] }}</th>@endunless
+                    @unless($field['hide_table'] ?? false)<th scope="col">{{ $field['table_label'] ?? $field['label'] }}</th>@endunless
                 @endforeach
-                @if ($module === 'usuarios')<th scope="col">Rol activo</th>@endif
-                @if ($canEdit || $canDelete || $canValidarPago || $canAnularPago)<th scope="col" class="text-end">Acciones</th>@endif
+                @if ($module === 'usuarios')<th scope="col">Rol</th>@endif
+                @if ($canEdit || $canDelete || $canValidarPago || $canAnularPago)<th scope="col" class="text-end actions-col">Acciones</th>@endif
             </tr></thead>
             <tbody>
             @forelse ($rows as $row)
@@ -64,18 +85,22 @@
                                     $relationKey = config("modulos.items.{$field['module']}.key");
                                     $related = ($relations[$field['name']] ?? collect())->firstWhere($relationKey, $value);
                                 @endphp
-                                {{ $related?->{$field['display']} ?? '—' }}
+                                @php($relatedText = (string) ($related?->{$field['display']} ?? '—'))
+                                <span class="cell-relation" title="{{ $relatedText }}">{{ $relatedText }}</span>
                             @elseif ($type === 'checkbox')
                                 <span class="badge bg-label-{{ $value ? 'success' : 'secondary' }}">{{ $value ? 'Sí' : 'No' }}</span>
                             @elseif ($field['name'] === 'estado')
                                 @php($positive = in_array($value, ['activo', 'abierta', 'activa', 'formalizada', 'presente', 'validado', 'pagado'], true))
-                                <span class="badge bg-label-{{ $positive ? 'success' : (in_array($value, ['anulado', 'cancelada', 'inactivo'], true) ? 'danger' : 'warning') }}">{{ ucfirst((string) $value) }}</span>
+                                <span class="badge bg-label-{{ $positive ? 'success' : (in_array($value, ['anulado', 'cancelada', 'inactivo'], true) ? 'danger' : 'warning') }}" @if($module === 'pagos' && $row->motivo_anulacion) title="Motivo: {{ $row->motivo_anulacion }}" @endif>{{ ucfirst((string) $value) }}@if($module === 'pagos' && $row->motivo_anulacion) <i class="bx bx-info-circle"></i>@endif</span>
                             @elseif ($field['name'] === 'calificacion')
                                 <span class="grade-pill {{ (float)$value >= 11 ? 'grade-pass' : 'grade-fail' }}">{{ number_format((float)$value, 2) }}</span>
                             @elseif (in_array($field['name'], ['dni', 'telefono'], true))
                                 {{ $value ? \Illuminate\Support\Str::mask((string)$value, '•', 2, max(0, strlen((string)$value) - 4)) : '—' }}
                             @elseif ($field['name'] === 'correo')
-                                {{ $value ? \Illuminate\Support\Str::mask((string)$value, '•', 2, max(0, strpos((string)$value, '@') - 2)) : '—' }}
+                                @php($correoMask = $value ? \Illuminate\Support\Str::mask((string)$value, '•', 2, max(0, strpos((string)$value, '@') - 2)) : '—')
+                                <span class="cell-relation" title="{{ $correoMask }}">{{ $correoMask }}</span>
+                            @elseif (isset($field['table_join']))
+                                <span class="cell-nowrap">{{ trim($value.'-'.$row->{$field['table_join']}, '-') ?: '—' }}</span>
                             @elseif ($value instanceof \Carbon\CarbonInterface)
                                 {{ $value->format($type === 'datetime' || $type === 'datetime-local' ? 'd/m/Y H:i' : 'd/m/Y') }}
                             @else
@@ -85,27 +110,32 @@
                         </td>
                     @endforeach
                     @if ($module === 'usuarios')
-                        <td>{{ $row->roles->pluck('nombre_rol')->join(', ') ?: 'Sin rol' }}</td>
+                        <td>
+                            {{ $row->roles->pluck('nombre_rol')->join(', ') ?: 'Sin rol' }}
+                            @if ($canGestionarRoles)
+                                <a class="d-block small text-nowrap" title="Cambiar el rol de {{ $row->nombre_usuario }}" href="{{ route('modules.show', ['asignaciones-rol', 'buscar' => $row->nombre_usuario]) }}"><i class="bx bx-transfer-alt"></i> Cambiar</a>
+                            @endif
+                        </td>
                     @endif
                     @if ($canEdit || $canDelete || $canValidarPago || $canAnularPago)
-                        <td class="text-end">
+                        <td class="text-end actions-col">
                             <div class="module-actions justify-content-end">
                                 @if ($canEdit && ($module !== 'pagos' || $row->estado === 'pendiente'))
-                                    <button type="button" class="btn btn-sm btn-icon btn-outline-primary" title="Editar" data-bs-toggle="modal" data-bs-target="#edit-{{ $row->{$definition['key']} }}"><i class="bx bx-pencil"></i></button>
+                                    <button type="button" class="btn btn-sm btn-outline-primary" title="Editar registro #{{ $row->{$definition['key']} }}" data-bs-toggle="modal" data-bs-target="#edit-{{ $row->{$definition['key']} }}"><i class="bx bx-pencil"></i><span class="action-text">Editar</span></button>
                                 @endif
                                 @if ($module === 'pagos' && $canValidarPago && $row->estado === 'pendiente')
                                     <form method="POST" action="{{ route('pagos.validar', $row->getKey()) }}" data-confirm="¿Confirma la validación del pago después de verificar su comprobante?">
                                         @csrf
-                                        <button class="btn btn-sm btn-outline-success" type="submit" title="Validar pago">Validar</button>
+                                        <button class="btn btn-sm btn-outline-success" type="submit" title="Validar pago #{{ $row->getKey() }}"><i class="bx bx-check"></i><span class="action-text">Validar</span></button>
                                     </form>
                                 @endif
                                 @if ($module === 'pagos' && $canAnularPago && in_array($row->estado, ['pendiente', 'validado'], true))
-                                    <button class="btn btn-sm btn-outline-danger" type="button" data-bs-toggle="modal" data-bs-target="#anular-pago-{{ $row->getKey() }}">Anular</button>
+                                    <button class="btn btn-sm btn-outline-danger" type="button" title="Anular pago #{{ $row->getKey() }}" data-bs-toggle="modal" data-bs-target="#anular-pago-{{ $row->getKey() }}"><i class="bx bx-x-circle"></i><span class="action-text">Anular</span></button>
                                 @endif
-                                @if ($canDelete)
+                                @if ($canDelete && ($row->estado ?? null) !== $definition['delete_state'])
                                     <form method="POST" action="{{ route('modules.destroy', [$module, $row->{$definition['key']}]) }}" data-confirm="¿Confirma que desea inactivar o anular este registro?">
                                         @csrf @method('DELETE')
-                                        <button type="submit" class="btn btn-sm btn-icon btn-outline-danger" title="Inactivar o anular"><i class="bx bx-block"></i></button>
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Desactivar registro #{{ $row->{$definition['key']} }}"><i class="bx bx-block"></i><span class="action-text">Desactivar</span></button>
                                     </form>
                                 @endif
                             </div>
@@ -132,10 +162,13 @@
         <form method="POST" action="{{ route('modules.store', $module) }}" class="d-flex flex-column h-100">
             @csrf
             <input type="hidden" name="_form" value="create">
+            @if (old('_form') === 'create' && $errors->any())
+                <div class="alert alert-danger py-2 small" role="alert"><i class="bx bx-error-circle me-1"></i>Revise {{ $errors->count() === 1 ? 'el campo marcado' : 'los '.$errors->count().' campos marcados' }} en rojo.</div>
+            @endif
             <div class="flex-grow-1">
                 @foreach ($definition['fields'] as $field)
                     @continue($module === 'pagos' && in_array($field['name'], ['estado', 'motivo_anulacion'], true))
-                    @include('modules._field', ['field' => $field, 'prefix' => 'new', 'formKey' => 'create'])
+                    @include('modules._field', ['field' => $field, 'prefix' => 'new', 'row' => null, 'formKey' => 'create'])
                 @endforeach
             </div>
             <div class="form-actions sticky-bottom"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="offcanvas">Cancelar</button><button class="btn btn-primary" type="submit"><i class="bx bx-save me-1"></i>Guardar</button></div>
@@ -170,6 +203,7 @@
         });
 
         if (hasCreateErrors) {
+            panel.addEventListener('shown.bs.offcanvas', () => enfocarPrimerError(panel), { once: true });
             document.addEventListener('DOMContentLoaded', () => window.bootstrap?.Offcanvas.getOrCreateInstance(panel).show());
         }
     })();
@@ -185,7 +219,11 @@
                 @csrf @method('PUT')
                 <input type="hidden" name="_form" value="edit-{{ $row->{$definition['key']} }}">
                 <div class="modal-header"><div><span class="eyebrow">Registro #{{ $row->{$definition['key']} }}</span><h2 class="modal-title fs-4">Editar {{ strtolower($title) }}</h2></div><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button></div>
-                <div class="modal-body"><div class="row g-3">
+                <div class="modal-body">
+                    @if (old('_form') === 'edit-'.$row->{$definition['key']} && $errors->any())
+                        <div class="alert alert-danger py-2 small" role="alert"><i class="bx bx-error-circle me-1"></i>Revise {{ $errors->count() === 1 ? 'el campo marcado' : 'los '.$errors->count().' campos marcados' }} en rojo.</div>
+                    @endif
+                    <div class="row g-3">
                     @foreach ($definition['fields'] as $field)
                         @continue($module === 'usuarios' && $field['name'] === 'rol_id')
                         @continue($module === 'pagos' && in_array($field['name'], ['estado', 'motivo_anulacion'], true))
@@ -231,7 +269,9 @@
 
         document.addEventListener('DOMContentLoaded', () => {
             const modal = document.getElementById(failedForm);
-            if (modal) window.bootstrap?.Modal.getOrCreateInstance(modal).show();
+            if (!modal) return;
+            modal.addEventListener('shown.bs.modal', () => enfocarPrimerError(modal), { once: true });
+            window.bootstrap?.Modal.getOrCreateInstance(modal).show();
         });
     })();
 </script>

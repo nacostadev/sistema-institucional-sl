@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Model;
 
 class SesionClase extends Model
@@ -23,12 +25,12 @@ class SesionClase extends Model
         return sprintf('%s · %s', $this->fecha?->format('d/m/Y') ?? 'Sin fecha', $this->tema);
     }
 
-    public function seccion()
+    public function seccion(): BelongsTo
     {
         return $this->belongsTo(Seccion::class, 'seccion_id', 'id_seccion');
     }
 
-    public function asistencias()
+    public function asistencias(): HasMany
     {
         return $this->hasMany(Asistencia::class, 'sesion_id', 'id_sesion');
     }

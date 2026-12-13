@@ -1,0 +1,97 @@
+
+PHP CODE SNIFFER REPORT SUMMARY
+--------------------------------------------------------------------------------
+FILE                                                            ERRORS  WARNINGS
+--------------------------------------------------------------------------------
+...itucionalSL\app\Console\Commands\AsignarCorreosUsuarios.php  0       2
+...institucionalSL\app\Console\Commands\RespaldarBaseDatos.php  34      3
+...tucionalSL\app\Console\Commands\RestaurarRespaldoPrueba.php  25      5
+...ema-institucionalSL\app\Http\Controllers\AuthController.php  5       0
+...nstitucionalSL\app\Http\Controllers\DashboardController.php  0       4
+...a-institucionalSL\app\Http\Controllers\ModuleController.php  18      8
+...nalSL\app\Http\Controllers\RecuperacionCuentaController.php  10      2
+...nalSL\app\Http\Controllers\VerificacionCodigoController.php  12      0
+...sistema-institucionalSL\app\Http\Requests\ModuleRequest.php  0       38
+...ionalSL\sistema-institucionalSL\app\Mail\BoletaPagoMail.php  1       1
+...nalSL\sistema-institucionalSL\app\Mail\CodigoAccesoMail.php  1       0
+...sistema-institucionalSL\app\Mail\RecuperacionCuentaMail.php  1       0
+...itucionalSL\sistema-institucionalSL\app\Models\AuditLog.php  1       0
+...itucionalSL\sistema-institucionalSL\app\Models\Empleado.php  0       2
+...institucionalSL\sistema-institucionalSL\app\Models\Pago.php  3       4
+...titucionalSL\sistema-institucionalSL\app\Models\Periodo.php  1       0
+...itucionalSL\sistema-institucionalSL\app\Models\Programa.php  1       0
+...institucionalSL\sistema-institucionalSL\app\Models\User.php  1       0
+...ucionalSL\sistema-institucionalSL\app\Models\UsuarioRol.php  1       0
+...lSL\sistema-institucionalSL\app\Observers\AuditObserver.php  1       0
+...istema-institucionalSL\app\Providers\AppServiceProvider.php  4       0
+...nalSL\sistema-institucionalSL\app\Services\AuditService.php  1       0
+...stitucionalSL\app\Services\AutorizacionAcademicaService.php  1       10
+...a-institucionalSL\app\Services\BoletaElectronicaService.php  2       0
+...istema-institucionalSL\app\Services\CodigoAccesoService.php  4       0
+...\sistema-institucionalSL\app\Services\FlujoPagosService.php  5       2
+...L\sistema-institucionalSL\app\Services\IdentidadService.php  5       0
+...ma-institucionalSL\app\Services\ReglasAcademicasService.php  38      3
+...onalSL\sistema-institucionalSL\app\Support\ClienteMysql.php  14      0
+...L\sistema-institucionalSL\app\Support\RespuestaPasarela.php  2       1
+...ma-institucionalSL\sistema-institucionalSL\config\cache.php  2       0
+...institucionalSL\sistema-institucionalSL\config\database.php  2       0
+...titucionalSL\sistema-institucionalSL\config\filesystems.php  2       0
+...-institucionalSL\sistema-institucionalSL\config\logging.php  6       0
+...ema-institucionalSL\sistema-institucionalSL\config\mail.php  0       1
+...-institucionalSL\sistema-institucionalSL\config\modulos.php  1       75
+...institucionalSL\sistema-institucionalSL\config\respaldo.php  5       0
+...-institucionalSL\sistema-institucionalSL\config\session.php  2       0
+...ema-institucionalSL\sistema-institucionalSL\config\view.php  1       0
+...SL\sistema-institucionalSL\database\seeders\CargoSeeder.php  3       0
+...SL\database\seeders\CatalogoInstitucionalRealistaSeeder.php  272     4
+...cionalSL\database\seeders\CatalogoPracticaSanLuisSeeder.php  6       0
+...alSL\sistema-institucionalSL\database\seeders\RolSeeder.php  3       0
+...tema-institucionalSL\database\seeders\UsuarioDemoSeeder.php  0       17
+...tema-institucionalSL\sistema-institucionalSL\routes\web.php  1       1
+...a-institucionalSL\tests\Feature\AutenticacionSeguraTest.php  4       4
+...sistema-institucionalSL\tests\Feature\ForbiddenPageTest.php  1       0
+...stema-institucionalSL\tests\Feature\HerenciaPersonaTest.php  2       2
+...tema-institucionalSL\tests\Feature\HorariosPeriodosTest.php  117     0
+...tucionalSL\tests\Feature\IntegridadAcademicaYCargosTest.php  223     0
+...ionalSL\tests\Feature\IntegridadSeguimientoCompletoTest.php  231     6
+...a-institucionalSL\tests\Feature\PagosPasarelaBoletaTest.php  0       4
+...stema-institucionalSL\tests\Feature\PermisosYAccesoTest.php  90      1
+...a-institucionalSL\tests\Feature\ReglasFormularioLabTest.php  23      1
+...stema-institucionalSL\tests\Unit\ValidationMessagesTest.php  2       0
+--------------------------------------------------------------------------------
+A TOTAL OF 1191 ERRORS AND 201 WARNINGS WERE FOUND IN 55 FILES
+--------------------------------------------------------------------------------
+PHPCBF CAN FIX 1191 OF THESE SNIFF VIOLATIONS AUTOMATICALLY
+--------------------------------------------------------------------------------
+
+
+
+PHP CODE SNIFFER VIOLATION SOURCE SUMMARY
+-------------------------------------------------------------------------------
+    SOURCE                                                                COUNT
+-------------------------------------------------------------------------------
+[x] PSR12.Operators.OperatorSpacing.NoSpaceBefore                         505
+[x] PSR12.Operators.OperatorSpacing.NoSpaceAfter                          504
+[ ] Generic.Files.LineLength.TooLong                                      201
+[x] Generic.Formatting.DisallowMultipleStatements.SameLine                63
+[x] PSR12.ControlStructures.ControlStructureSpacing.CloseParenthesisLine  21
+[x] PSR12.ControlStructures.ControlStructureSpacing.FirstExpressionLine   21
+[x] Generic.Files.LineEndings.InvalidEOLChar                              18
+[x] Generic.WhiteSpace.ScopeIndent.Incorrect                              11
+[x] Generic.WhiteSpace.ScopeIndent.IncorrectExact                         9
+[x] PSR2.Methods.FunctionCallSignature.MultipleArguments                  9
+[x] Generic.Functions.FunctionCallArgumentSpacing.NoSpaceAfterComma       6
+[x] PSR12.ControlStructures.ControlStructureSpacing.LineIndent            5
+[x] PSR12.Traits.UseDeclaration.MultipleImport                            4
+[x] PSR12.Classes.ClassInstantiation.MissingParentheses                   3
+[x] Squiz.Functions.MultiLineFunctionDeclaration.BraceOnSameLine          3
+[x] Squiz.WhiteSpace.ScopeClosingBrace.ContentBefore                      3
+[x] PSR12.Classes.AnonClassDeclaration.SpaceAfterKeyword                  2
+[x] Squiz.Functions.MultiLineFunctionDeclaration.ContentAfterBrace        2
+[x] Squiz.WhiteSpace.ScopeClosingBrace.Indent                             2
+-------------------------------------------------------------------------------
+A TOTAL OF 1392 SNIFF VIOLATIONS WERE FOUND IN 19 SOURCES
+-------------------------------------------------------------------------------
+PHPCBF CAN FIX THE 18 MARKED SOURCES AUTOMATICALLY (1191 VIOLATIONS IN TOTAL)
+-------------------------------------------------------------------------------
+

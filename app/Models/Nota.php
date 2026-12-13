@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Model;
 
 class Nota extends Model
@@ -26,22 +27,22 @@ class Nota extends Model
         ];
     }
 
-    public function evaluacion()
+    public function evaluacion(): BelongsTo
     {
         return $this->belongsTo(Evaluacion::class, 'evaluacion_id', 'id_evaluacion');
     }
 
-    public function matricula()
+    public function matricula(): BelongsTo
     {
         return $this->belongsTo(Matricula::class, 'matricula_id', 'id_matricula');
     }
 
-    public function seccion()
+    public function seccion(): BelongsTo
     {
         return $this->belongsTo(Seccion::class, 'seccion_id', 'id_seccion');
     }
 
-    public function registradaPor()
+    public function registradaPor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'registrada_por', 'id_usuario');
     }
