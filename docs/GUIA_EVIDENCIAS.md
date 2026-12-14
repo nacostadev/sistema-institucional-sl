@@ -1,7 +1,7 @@
 # Guía para obtener las evidencias del informe
 
 Cada bloque indica el **apartado del informe** donde va la captura y los pasos para obtenerla en el sistema.
-No incluye firewall, IDS ni IPS (Tablas 16, 17 y 18): su instalación y sus capturas están en `docs/GUIA_ORACLE_CLOUD.md`.
+No incluye firewall, IDS ni IPS (Tablas 16, 17 y 18): su instalación y sus capturas están en `docs/GUIA_AWS.md`.
 
 ## Preparación (una sola vez)
 
@@ -128,5 +128,5 @@ No incluye firewall, IDS ni IPS (Tablas 16, 17 y 18): su instalación y sus capt
 ---
 
 ## Pendientes de la guía
-- **Tablas 16, 17 y 18** (firewall, IDS e IPS): ver `docs/GUIA_ORACLE_CLOUD.md`.
+- **Tablas 16, 17 y 18** (firewall, IDS e IPS): ver `docs/GUIA_AWS.md`.
 - **Registro mensual de disponibilidad (S-09 / KPI R-13):** se necesita un monitor externo que consulte `http://IP_DEL_VPS:8000/up`. El informe no nombra la herramienta.

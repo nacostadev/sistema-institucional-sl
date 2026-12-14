@@ -51,7 +51,7 @@ En Windows (entorno local) la tarea equivalente es el Programador de tareas ejec
 ## 5. DRP: recuperar la plataforma en un VPS nuevo
 
 1. **Declarar la emergencia** (CISO) y anotar la hora de inicio: es el comienzo del RTO.
-2. **Crear un VPS nuevo** de Oracle Cloud del mismo tipo (Ubuntu Server 24.04 LTS ARM64) e instalar PHP, Composer, MySQL Server, `mysql-client` y `p7zip-full`.
+2. **Crear un VPS nuevo** en AWS (Amazon EC2) del mismo tipo (Ubuntu Server 24.04 LTS ARM64) e instalar PHP, Composer, MySQL Server, `mysql-client` y `p7zip-full`.
 3. **Recuperar el código** desde Git: `git clone <repositorio> sistema && cd sistema && composer install --no-dev`.
 4. **Restaurar el `.env`** guardado de forma segura. Debe ser el mismo `APP_KEY` y el mismo `PII_HMAC_KEY`; si no, los datos personales cifrados no se pueden leer.
 5. **Crear la base vacía** en MySQL con el nombre de `DB_DATABASE`.

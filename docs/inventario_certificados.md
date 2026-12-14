@@ -1,6 +1,6 @@
 # Inventario de certificados TLS (R-10, A.8.9 / A.8.24)
 
-Estado actual: la plataforma se ejecuta con `php artisan serve` (puerto 8000) en el VPS de Oracle Cloud, **sin dominio público ni HTTPS**. Este inventario se usa cuando exista el despliegue HTTPS planificado.
+Estado actual: la plataforma se ejecuta con `php artisan serve` (puerto 8000) en el VPS de AWS (Amazon EC2), **sin dominio público ni HTTPS**. Este inventario se usa cuando exista el despliegue HTTPS planificado.
 
 ## Registro
 

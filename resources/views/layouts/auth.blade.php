@@ -45,6 +45,10 @@
                     <p>@yield('intro')</p>
                 </div>
 
+                @if (session('aviso'))
+                    <div class="alert alert-warning py-2" role="alert"><i class="bx bx-time-five"></i> {{ session('aviso') }}</div>
+                @endif
+
                 @if (session('status'))
                     <div class="alert alert-success py-2" role="status"><i class="bx bx-check-circle"></i> {{ session('status') }}</div>
                 @endif

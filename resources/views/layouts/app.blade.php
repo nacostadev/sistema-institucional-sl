@@ -121,6 +121,9 @@
                             </div>
                             <div class="page-heading-mark" aria-hidden="true"><i class="bx {{ $definition['icon'] ?? 'bx-grid-alt' }}"></i></div>
                         </header>
+                        @if (session('aviso'))
+                            <div class="alert alert-warning d-flex align-items-center" role="alert"><i class="bx bx-time-five me-2 fs-5"></i><div>{{ session('aviso') }}</div></div>
+                        @endif
                         @yield('content')
                     </main>
                     <footer class="content-footer footer">

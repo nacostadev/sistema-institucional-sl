@@ -1,5 +1,7 @@
 # Guía paso a paso: Oracle Cloud Free Tier, despliegue del sistema y firewall, IDS e IPS
 
+> **Reemplazada por `docs/GUIA_AWS.md`.** Oracle no tuvo capacidad ARM libre (*Out of capacity*) y el despliegue pasó a AWS. Esta guía se conserva solo como referencia.
+
 Esta guía arma desde cero el escenario del informe (RN-09, PL-01 a PL-09 y Tablas 16, 17 y 18):
 
 - **Un solo VPS** de Oracle Cloud con **Ubuntu Server 24.04 LTS ARM64**.

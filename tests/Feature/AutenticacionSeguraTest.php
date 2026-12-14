@@ -195,7 +195,7 @@ class AutenticacionSeguraTest extends TestCase
         $lineas = file($archivo, FILE_IGNORE_NEW_LINES);
         unlink($archivo);
         $this->assertCount(1, $lineas);
-        // Mismo patrón que el failregex de la guía de Oracle Cloud.
+        // Mismo patrón que el failregex de la guía de AWS (docs/GUIA_AWS.md).
         $this->assertMatchesRegularExpression(
             '/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2} LOGIN_FAILED ip=203\.0\.113\.7 motivo=invalid_credentials$/',
             $lineas[0]
