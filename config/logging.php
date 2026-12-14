@@ -1,5 +1,6 @@
 <?php
 
+use Monolog\Formatter\LineFormatter;
 use Monolog\Handler\NullHandler;
 use Monolog\Handler\StreamHandler;
 use Monolog\Handler\SyslogUdpHandler;
@@ -71,6 +72,24 @@ return [
             'path' => storage_path('logs/respaldos.log'),
             'level' => 'info',
             'replace_placeholders' => true,
+        ],
+
+        // R-15 (Fail2ban): una línea por intento fallido de inicio de sesión, con la IP de origen.
+        'seguridad' => [
+            'driver' => 'single',
+            'path' => env('LOG_SEGURIDAD_PATH', storage_path('logs/seguridad.log')),
+            'level' => 'info',
+            'formatter' => LineFormatter::class,
+            'formatter_with' => ['format' => "%datetime% %message%\n", 'dateFormat' => 'Y-m-d H:i:s'],
+        ],
+
+        // R-03 (CrowdSec): registro de accesos web en formato Combined (Apache), que CrowdSec lee con su parser apache2.
+        'accesos' => [
+            'driver' => 'single',
+            'path' => env('LOG_ACCESOS_PATH', storage_path('logs/accesos.log')),
+            'level' => 'info',
+            'formatter' => LineFormatter::class,
+            'formatter_with' => ['format' => "%message%\n"],
         ],
 
         'daily' => [

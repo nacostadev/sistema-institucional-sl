@@ -180,6 +180,30 @@ class AutenticacionSeguraTest extends TestCase
         $this->assertSame(1, DB::table('audit_logs')->where('accion', 'LOGIN_BLOCKED')->count());
     }
 
+    /** R-15: cada intento fallido deja en seguridad.log la línea que lee el filtro de Fail2ban, sin usuario ni clave. */
+    public function test_intentos_fallidos_quedan_en_el_archivo_que_lee_fail2ban(): void
+    {
+        $archivo = sys_get_temp_dir() . '/seguridad_test_' . uniqid() . '.log';
+        config(['logging.channels.seguridad.path' => $archivo]);
+        $this->usuario('ana');
+
+        $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.7'])
+            ->post(route('login.store'), ['usuario' => 'ana', 'clave' => 'incorrecta']);
+        $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.7'])
+            ->post(route('login.store'), ['usuario' => 'ana', 'clave' => self::CLAVE]);
+
+        $lineas = file($archivo, FILE_IGNORE_NEW_LINES);
+        unlink($archivo);
+        $this->assertCount(1, $lineas);
+        // Mismo patrón que el failregex de la guía de Oracle Cloud.
+        $this->assertMatchesRegularExpression(
+            '/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2} LOGIN_FAILED ip=203\.0\.113\.7 motivo=invalid_credentials$/',
+            $lineas[0]
+        );
+        $this->assertStringNotContainsString('ana', $lineas[0]);
+        $this->assertStringNotContainsString('incorrecta', $lineas[0]);
+    }
+
     private function solicitarRecuperacion(string $correo = self::CORREO): string
     {
         $this->post(route('password.email'), ['correo' => $correo])->assertSessionHas('status');

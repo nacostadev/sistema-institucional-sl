@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\MessageBag;
 use Illuminate\Support\ViewErrorBag;
@@ -59,6 +60,7 @@ class AuthController extends Controller
         if (! $user) {
             RateLimiter::hit($throttleKey, 60);
             $audit->security('LOGIN_FAILED', null, ['reason' => 'invalid_credentials']);
+            $this->registrarIntentoFallido($request, 'invalid_credentials');
             throw ValidationException::withMessages([
                 'usuario' => 'El usuario, el correo o la contraseña no son correctos.',
             ]);
@@ -67,6 +69,7 @@ class AuthController extends Controller
         // Una identidad sin rol activo no debe iniciar sesión, aunque la contraseña sea correcta.
         if (! $user->roles()->exists()) {
             $audit->security('LOGIN_FAILED', $user->id_usuario, ['reason' => 'no_active_role']);
+            $this->registrarIntentoFallido($request, 'no_active_role');
             throw ValidationException::withMessages([
                 'usuario' => 'La cuenta no tiene un rol activo. Contacte al administrador.',
             ]);
@@ -89,6 +92,15 @@ class AuthController extends Controller
         $audit->security('LOGOUT', $actorId);
 
         return redirect()->route('login');
+    }
+
+    /**
+     * R-15: además de la bitácora en MySQL, deja una línea en storage/logs/seguridad.log
+     * para que Fail2ban bloquee la IP en el firewall. No se escribe el usuario ni la clave.
+     */
+    private function registrarIntentoFallido(Request $request, string $motivo): void
+    {
+        Log::channel('seguridad')->warning("LOGIN_FAILED ip={$request->ip()} motivo={$motivo}");
     }
 
     /** Acepta nombre de usuario o correo; un correo compartido exige que la contraseña identifique una sola cuenta. */
