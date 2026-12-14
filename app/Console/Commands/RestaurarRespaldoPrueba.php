@@ -53,6 +53,11 @@ class RestaurarRespaldoPrueba extends Command
                 [$sql, $temporal] = $this->descifrar($archivo);
             }
 
+            // Los triggers del respaldo llevan DEFINER=`root`@`localhost`: el usuario de la aplicación
+            // no puede recrearlos con ese dueño (SET_USER_ID), así que se importan sin esa cláusula.
+            $temporal ??= $this->carpetaTemporal();
+            $sql = $this->sinDefiner($sql, $temporal);
+
             $this->info("Restaurando {$archivo} en la base de prueba `{$prueba}`...");
             $crear = $cliente->ejecutar([
                 config('respaldo.mysql'), $cliente->opcionCredenciales(), '-e',
@@ -109,11 +114,40 @@ class RestaurarRespaldoPrueba extends Command
         return $archivos[0] ?? null;
     }
 
-    /** @return array{0: string, 1: string} Ruta del .sql descifrado y carpeta temporal. */
-    private function descifrar(string $archivo7z): array
+    private function carpetaTemporal(): string
     {
         $temporal = storage_path('app/restauracion_' . bin2hex(random_bytes(4)));
         File::ensureDirectoryExists($temporal, 0700);
+
+        return $temporal;
+    }
+
+    /** Copia el .sql quitando las cláusulas DEFINER de triggers, vistas y rutinas. */
+    public static function quitarDefiner(string $linea): string
+    {
+        $linea = preg_replace('~/\*!50017 DEFINER=`[^`]*`@`[^`]*`\*/ ?~', '', $linea);
+
+        return preg_replace('~ DEFINER=`[^`]*`@`[^`]*`~', '', $linea);
+    }
+
+    private function sinDefiner(string $sql, string $temporal): string
+    {
+        $destino = $temporal . DIRECTORY_SEPARATOR . 'restaurar_sin_definer.sql';
+        $entrada = fopen($sql, 'rb');
+        $salida = fopen($destino, 'wb');
+        while (($linea = fgets($entrada)) !== false) {
+            fwrite($salida, self::quitarDefiner($linea));
+        }
+        fclose($entrada);
+        fclose($salida);
+
+        return $destino;
+    }
+
+    /** @return array{0: string, 1: string} Ruta del .sql descifrado y carpeta temporal. */
+    private function descifrar(string $archivo7z): array
+    {
+        $temporal = $this->carpetaTemporal();
 
         $proceso = new Process([
             config('respaldo.7z'), 'e', '-y', '-p' . config('respaldo.clave_7z'), '-o' . $temporal, $archivo7z,
